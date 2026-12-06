@@ -214,6 +214,9 @@ textarea{min-height:90px;resize:vertical}
 .cbar b{font-size:20px;white-space:nowrap}
 .cbar span{font-size:13px;color:var(--mu);display:block}
 .cbar .pri{width:auto;flex:none;font-size:16px}
+a.pri,a.ghost{text-decoration:none;color:inherit}
+a.pri{color:#fff}
+.pri svg{flex:none}
 .danger{color:var(--pc);border-color:color-mix(in srgb,var(--pc) 40%,transparent)}
 </style>
 
@@ -669,12 +672,12 @@ function renderSheet(){
    ${s.save?'':`<label class="tog">Save to my foods<input id="csave" type="checkbox" ${s.off?'':'checked'}></label>`}<p class="err" id="cerr"></p><button class="pri" data-act="addcustom">${s.save?'Save to My foods':s.off?'Log it':'Add to '+esc(s.slot.toLowerCase())}</button></div>`;
   }else{
    h+=`<div class="form"><label class="f">What is it, and how much?<textarea id="ai" placeholder="Chipotle bowl: double chicken, white rice, fajita veggies, mild salsa, no cheese">${esc(s.aiText||'')}</textarea></label>
-   ${AI?`<button class="pri" data-act="estimate">Estimate with Claude</button><p class="note" id="aist">Claude estimates the macros, then you can adjust them before adding.</p>`:`<p class="note" id="aist">${HAS_CLAUDE?'Claude estimates need Lokcal open inside Claude (the Claude app or claude.ai) while you are signed in. Here, use any AI app instead:':'Use any AI app, like ChatGPT or Claude, to estimate it:'}</p>`}
-   <p class="grp" style="margin:4px 0 0">${AI?'Or use another AI app, like ChatGPT':'Three quick steps'}</p>
-   <button class="ghost" data-act="aicopy">1. Copy the question for your AI app</button>
+   ${AI?`<button class="pri" data-act="estimate">${ic.spark}Estimate with Claude</button><p class="note" id="aist">Claude fills in the macros for you to check.</p>`:`<a class="pri ask" href="https://claude.ai/new" data-base="https://claude.ai/new?q=" target="_blank" rel="noopener">${ic.spark}Estimate with Claude</a><p class="note" id="aist">Opens Claude with the question ready to send. Copy Claude's answer, come back and paste it below.</p>`}
+   <p class="grp" style="margin:4px 0 0">Or use another AI app</p>
+   <div class="row" style="margin-top:0"><a class="ghost ask" href="https://chatgpt.com/" data-base="https://chatgpt.com/?q=" target="_blank" rel="noopener">Ask ChatGPT</a><button class="ghost" data-act="aicopy">Copy the question</button></div>
    <textarea id="aiprompt" readonly hidden aria-label="Question to copy"></textarea>
-   <label class="f">2. Paste the AI's answer here<textarea id="aians" placeholder="Paste the whole reply"></textarea></label>
-   <button class="ghost" data-act="aifill">3. Fill in the macros</button><p class="err" id="aierr"></p></div>`;
+   <label class="f">Paste the AI's answer here<textarea id="aians" placeholder="Paste the whole reply"></textarea></label>
+   <button class="ghost" data-act="aifill">Fill in the macros</button><p class="err" id="aierr"></p></div>`;
   }
  }else if(s.kind==='edit'){
   const x=getDay(s.date),m=x.meals.find(i=>i.id===s.id);if(!m){closeSheet();return}
@@ -861,7 +864,8 @@ function act(a,arg){
  case'close':closeSheet();break;
  }
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const[a,...r]=b.dataset.act.split(':');act(a,r.join(':'))});
+document.addEventListener('click',e=>{const ask=e.target.closest('a.ask');if(ask){const t=($('#ai')||{}).value;if(!t||!t.trim()){e.preventDefault();$('#aierr').textContent='Describe the food first.';return}ask.href=ask.dataset.base+encodeURIComponent(aiPrompt(t.trim()));$('#aierr').textContent='';return}
+ const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const[a,...r]=b.dataset.act.split(':');act(a,r.join(':'))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SH)closeSheet()});
 document.addEventListener('input',e=>{
  const id=e.target.id;
