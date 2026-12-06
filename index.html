@@ -190,6 +190,30 @@ textarea{min-height:90px;resize:vertical}
 .ib:disabled{opacity:.3;cursor:default}
 .mlist{margin:6px 0 12px;padding-left:1.5em;display:grid;gap:2px;font-weight:600}
 .add:disabled{color:var(--mu);cursor:default}
+.segx{grid-template-columns:repeat(auto-fit,minmax(5.6em,1fr))!important}
+.seg button{padding:6px 8px;line-height:1.25}
+.segl{grid-template-columns:repeat(auto-fit,minmax(10em,1fr))!important}
+.segn{grid-template-columns:repeat(8,minmax(0,1fr))!important}
+.segn button{padding:0}
+.opts{display:grid;gap:8px}
+.opt{border:2px solid var(--ln);background:none;border-radius:14px;padding:10px 12px;text-align:left;cursor:pointer;display:grid;gap:2px}
+.opt b{font-size:16px}
+.opt span{font-size:13px;color:var(--mu)}
+.opt.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}
+.inu{display:flex;align-items:center;gap:8px}
+.inu i{font-style:normal;color:var(--mu);font-size:14px;flex:none}
+.cq{border-top:1px solid var(--ln);padding-top:14px;display:grid;gap:10px}
+.cq h4{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.cq .sub2{font-size:14px;font-weight:600;margin:2px 0 -4px}
+.why{margin:12px 0 0;padding-left:1.2em;display:grid;gap:6px;font-size:14px}
+.mres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.mres div{border-top:3px solid var(--col);padding-top:4px}
+.mres b{display:block;font-size:22px;line-height:1.2}
+.mres span{font-size:13px;color:var(--mu)}
+.cbar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));margin:16px calc(-1*max(16px,4vw)) calc(-20px - env(safe-area-inset-bottom,0px));padding:12px max(16px,4vw) calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--ln);display:flex;gap:12px;align-items:center;justify-content:space-between}
+.cbar b{font-size:20px;white-space:nowrap}
+.cbar span{font-size:13px;color:var(--mu);display:block}
+.cbar .pri{width:auto;flex:none;font-size:16px}
 .danger{color:var(--pc);border-color:color-mix(in srgb,var(--pc) 40%,transparent)}
 </style>
 
@@ -429,6 +453,99 @@ function bars(x,locked){
  <div class="legend">${locked?'<span><i class="lg-e"></i>Eaten</span>':''}<span><i class="lg-p"></i>Planned</span><span><i class="lg-t"></i>Goal</span></div>`;
 }
 let CLIP=null;
+/* ---------- personalized targets ---------- */
+const APPROACH={
+ balanced:{n:'Balanced',d:'Protein first, then a steady mix of carbs and fat. The easiest to stick with.',fat:.30,why:'Fat at about 30% of calories; carbs fill the rest.'},
+ highp:{n:'High protein',d:'Extra protein for fullness and muscle. Popular while cutting.',fat:.25,pk:1.15,why:'Protein set higher for fullness and muscle; carbs and fat share the rest.'},
+ lowcarb:{n:'Low carb',d:'About 100 g of carbs a day, more fat. Steadier appetite for some people.',carbG:100,why:'Carbs held near 100 g, mostly from vegetables, fruit and some starch; fat covers the rest.'},
+ keto:{n:'Keto',d:'Under about 30 g of carbs a day. Most energy comes from fat.',carbG:30,pcap:1,why:'Carbs held near 30 g; protein kept moderate and fat supplies most of your energy.'},
+ paleo:{n:'Paleo',d:'Meat, fish, eggs, vegetables, fruit, nuts and tubers. No grains, dairy or legumes.',carbPct:.25,why:'Carbs at about 25% of calories, from fruit, vegetables and potatoes; fat covers the rest.'},
+ med:{n:'Mediterranean',d:'Olive oil, fish, legumes, whole grains and plenty of vegetables.',fat:.35,why:'Fat at about 35% of calories, mainly olive oil, nuts and fish; carbs fill the rest.'},
+ perf:{n:'Performance carbs',d:'More carbs to fuel lots of cardio, sport or long sessions.',fat:.22,pk:.9,why:'Carbs carry your training; put most of them in the meals around workouts.'},
+ plant:{n:'Plant-based',d:'Vegetarian or vegan. Protein from soy, legumes, seitan, dairy or eggs.',fat:.28,why:'Fat at about 28% of calories; mix protein sources so every meal has some.'}
+};
+const GOALS={lose:'Lose fat',maintain:'Maintain',gain:'Build muscle',recomp:'Recomp'};
+const MEALSETS={2:['Meal 1','Meal 2'],3:['Breakfast','Lunch','Dinner'],4:['Breakfast','Lunch','Snack','Dinner'],5:['Breakfast','Snack 1','Lunch','Snack 2','Dinner'],6:['Meal 1','Meal 2','Meal 3','Meal 4','Meal 5','Meal 6']};
+const calcDefaults=()=>({units:'us',sex:'',age:'',ft:'',inch:'',cm:'',lb:'',kg:'',bf:'',goal:'lose',pace:'0.5',move:'light',sDays:'3',sMin:'60',sEff:'hard',cDays:'2',cMin:'30',cEff:'moderate',appr:'balanced',meals:'keep',preg:false});
+function calc(c){
+ const us=c.units!=='metric',num=v=>parseFloat(v);
+ const kg=us?num(c.lb)*.45359:num(c.kg),cm=us?((num(c.ft)||0)*12+(num(c.inch)||0))*2.54:num(c.cm),age=num(c.age),bf=num(c.bf);
+ if(!c.sex)return{err:'Start with the questions about you.'};
+ if(!(age>=18&&age<=100))return{err:age>0&&age<18?'This calculator is built for adults. Under 18, set targets with a doctor or dietitian.':'Enter your age.'};
+ if(!(cm>=120&&cm<=230))return{err:'Enter your height.'};
+ if(!(kg>=35&&kg<=320))return{err:'Enter your weight.'};
+ const lb=kg/.45359,hasBf=bf>=3&&bf<=60,lbm=hasBf?kg*(1-bf/100):0,bmi=kg/((cm/100)**2);
+ const bmr=hasBf?370+21.6*lbm:10*kg+6.25*cm-5*age+(c.sex==='m'?5:-161);
+ const neat={desk:1.2,light:1.35,active:1.5,very:1.65}[c.move]||1.35;
+ const sm={moderate:4.5,hard:6}[c.sEff]||5,cmet={easy:3.5,moderate:7,hard:10}[c.cEff]||7;
+ const exWeek=(num(c.sDays)||0)*(sm-1)*kg*(num(c.sMin)||0)/60+(num(c.cDays)||0)*(cmet-1)*kg*(num(c.cMin)||0)/60;
+ const base=bmr*neat,ex=exWeek/7,tdee=base+ex;
+ const goal=c.preg&&(c.goal==='lose'||c.goal==='recomp')?'maintain':c.goal;
+ let delta=0;
+ if(goal==='lose')delta=-Math.min(num(c.pace)/100*lb*3500/7,tdee*.25);
+ else if(goal==='gain')delta=num(c.pace)/100*lb*3500/7;
+ else if(goal==='recomp')delta=-tdee*.05;
+ let kcal=tdee+delta;const floor=Math.max(c.sex==='m'?1500:1200,bmr);let floored=false;
+ if(delta<0&&kcal<floor){kcal=floor;floored=true}
+ const A=APPROACH[c.appr]||APPROACH.balanced;
+ const refLb=hasBf?lbm/.45359*1.2:bmi>30?27*(cm/100)**2/.45359:lb;
+ let pk={lose:1,maintain:.8,gain:.9,recomp:1}[goal]*(A.pk||1);if(A.pcap)pk=Math.min(pk,A.pcap);
+ let p=Math.min(pk*refLb,kcal*.4/4),carbs,fat;const fmin=.25*refLb;
+ if(A.carbG){carbs=A.carbG;fat=(kcal-4*p-4*carbs)/9}
+ else if(A.carbPct){carbs=kcal*A.carbPct/4;fat=(kcal-4*p-4*carbs)/9}
+ else{fat=Math.max(kcal*A.fat/9,fmin);carbs=(kcal-4*p-9*fat)/4}
+ if(fat<fmin){fat=fmin;carbs=(kcal-4*p-9*fat)/4}
+ if(carbs<0){carbs=0;fat=(kcal-4*p)/9}
+ const r5=x=>Math.max(0,Math.round(x/5)*5);p=r5(p);carbs=r5(carbs);fat=r5(fat);
+ const total=kc({p,c:carbs,f:fat}),wk=(total-tdee)*7/3500,wkTxt=us?`${r1(Math.abs(wk))} lb`:`${r1(Math.abs(wk)*.45359)} kg`;
+ const why=[`Maintenance is about ${fmt(tdee)} kcal: ${fmt(bmr)} resting${hasBf?' (from your lean mass)':''}, ${fmt(base-bmr)} from daily movement and ${fmt(ex)} from training, averaged over the week.`];
+ if(goal==='lose')why.push(`${floored?`Set at ${fmt(total)} kcal, the lowest this calculator goes, so loss will be slower`:`About ${fmt(tdee-total)} kcal below maintenance`}: roughly ${wkTxt} a week.`);
+ else if(goal==='gain')why.push(`About ${fmt(total-tdee)} kcal above maintenance: roughly ${wkTxt} a week, slow enough that most of the gain can be muscle.`);
+ else if(goal==='recomp')why.push('A small deficit, about 5%, so you lose fat slowly while hard training builds muscle. Best for newer lifters or people returning to training.');
+ else why.push('Eating at maintenance, so your weight should hold steady.');
+ if(c.preg&&(c.goal==='lose'||c.goal==='recomp'))why.push('Because you are pregnant or breastfeeding, this is set to maintenance. Ask your doctor or midwife what you need.');
+ why.push(`Protein ${p} g, about ${r1(p/lb)} g per lb of body weight${hasBf?' (based on lean mass)':bmi>30?' (based on a healthy reference weight)':''}${goal==='lose'?', to hold on to muscle while dieting':goal==='gain'?', to support muscle growth':goal==='recomp'?', high to support recomposition':''}.`);
+ why.push(A.why);
+ if((c.appr==='keto'||c.appr==='lowcarb')&&(num(c.cDays)||0)*(num(c.cMin)||0)>=150)why.push('That much cardio usually goes better with more carbs. Consider Performance carbs or Balanced if workouts feel flat.');
+ why.push('Weigh in most mornings and compare two-week averages. If you are off pace, adjust by 100 to 150 kcal.');
+ return{p,c:carbs,f:fat,kcal:total,tdee,wk,goal,why};
+}
+function calcSummary(c){const A=APPROACH[c.appr]||APPROACH.balanced;return `${GOALS[c.goal]||''} · ${+c.sDays||0} strength + ${+c.cDays||0} cardio a week · ${A.n}`}
+function calcResHTML(){
+ const r=calc(SH.c);
+ if(r.err)return{res:`<p class="note">${esc(r.err)}</p>`,bar:`<div><b>Your targets</b><span>${esc(r.err)}</span></div><button class="pri" disabled>Use these</button>`};
+ const t={p:r.p,c:r.c,f:r.f};
+ return{res:`<div class="kbig">${fmt(r.kcal)} <span style="font-size:20px">kcal a day</span></div><div class="split">${split(t)}</div><p class="note">${pct(t)}</p>
+ <div class="mres"><div style="--col:var(--pc)"><b>${r.p} g</b><span>Protein</span></div><div style="--col:var(--cc)"><b>${r.c} g</b><span>Carbs</span></div><div style="--col:var(--fc)"><b>${r.f} g</b><span>Fat</span></div></div>
+ <ul class="why">${r.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`,
+ bar:`<div><b>${fmt(r.kcal)} kcal</b><span>P ${r.p} · C ${r.c} · F ${r.f} g</span></div><button class="pri" data-act="capply">Use these</button>`};
+}
+function updCalc(){const o=calcResHTML(),a=$('#cres'),b=$('#cbar');if(a)a.innerHTML=o.res;if(b)b.innerHTML=o.bar}
+function calcForm(){
+ const c=SH.c,us=c.units!=='metric';
+ const seg=(k,opts,cls='segx')=>`<div class="seg ${cls}">${opts.map(([v,l])=>`<button class="${String(c[k])===String(v)?'on':''}" data-act="cset:${k}:${v}" aria-pressed="${String(c[k])===String(v)}">${l}</button>`).join('')}</div>`;
+ const inp=(k,label,unit,ph)=>`<label class="f">${label}<span class="inu"><input data-c="${k}" type="number" inputmode="decimal" min="0" value="${esc(c[k])}" placeholder="${ph||''}">${unit?`<i>${unit}</i>`:''}</span></label>`;
+ const days=k=>seg(k,[0,1,2,3,4,5,6,7].map(n=>[n,n]),'segn');
+ const o=calcResHTML();
+ return `<div class="form"><p class="note" style="margin:0">A general estimate, not medical advice. If you are pregnant or breastfeeding, have a condition such as kidney disease or diabetes, or have a history of disordered eating, set targets with a doctor or dietitian.</p>
+ <div class="cq"><h4>About you</h4>${seg('units',[['us','lb, ft'],['metric','kg, cm']])}
+ <p class="sub2">Sex, for the calorie formula</p>${seg('sex',[['m','Male'],['f','Female']])}
+ <div class="g3">${inp('age','Age','yrs')}${us?inp('ft','Height','ft')+inp('inch','&nbsp;','in'):inp('cm','Height','cm')}</div>
+ <div class="g2">${us?inp('lb','Weight','lb'):inp('kg','Weight','kg')}${inp('bf','Body fat (optional)','%','If known')}</div></div>
+ <div class="cq"><h4>Your goal</h4>${seg('goal',Object.entries(GOALS),'segl')}
+ ${c.goal==='lose'?`<p class="sub2">How fast? (share of body weight a week)</p>${seg('pace',[['0.25','Gentle · 0.25%'],['0.5','Steady · 0.5%'],['0.75','Faster · 0.75%'],['1','Max · 1%']],'segl')}`:c.goal==='gain'?`<p class="sub2">How fast? (share of body weight a week)</p>${seg('pace',[['0.25','Lean · 0.25%'],['0.5','Faster · 0.5%']])}`:''}
+ <label class="tog">Pregnant or breastfeeding<input data-c="preg" type="checkbox" ${c.preg?'checked':''}></label></div>
+ <div class="cq"><h4>Daily movement</h4><p class="note" style="margin:-4px 0 0">Outside of workouts: your job, chores and steps.</p>${seg('move',[['desk','Mostly sitting · under 5k steps'],['light','Light · 5–8k steps'],['active','On my feet · 8–12k'],['very','Very active · 12k+']],'segl')}</div>
+ <div class="cq"><h4>Strength training</h4><p class="sub2">Days a week</p>${days('sDays')}
+ ${+c.sDays?`<p class="sub2">Session length</p>${seg('sMin',[[30,'30 min'],[45,'45'],[60,'60'],[75,'75'],[90,'90']])}<p class="sub2">Effort</p>${seg('sEff',[['moderate','Moderate · machines, longer rests'],['hard','Hard · heavy lifts, short rests']],'segl')}`:''}</div>
+ <div class="cq"><h4>Cardio</h4><p class="sub2">Sessions a week</p>${days('cDays')}
+ ${+c.cDays?`<p class="sub2">Session length</p>${seg('cMin',[[20,'20 min'],[30,'30'],[45,'45'],[60,'60'],[90,'90']])}<p class="sub2">Intensity</p>${seg('cEff',[['easy','Easy · walk, incline'],['moderate','Moderate · jog, bike, class'],['hard','Hard · intervals, runs, sport']],'segl')}`:''}</div>
+ <div class="cq"><h4>Eating style</h4><div class="opts">${Object.entries(APPROACH).map(([k,a])=>`<button class="opt ${c.appr===k?'on':''}" data-act="cset:appr:${k}" aria-pressed="${c.appr===k}"><b>${a.n}</b><span>${a.d}</span></button>`).join('')}</div></div>
+ <div class="cq"><h4>Meals a day</h4>${seg('meals',[['keep',`Keep my ${S.profile.slots.length}`],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']])}</div>
+ <div class="cq"><h4>Your targets</h4><div id="cres">${o.res}</div></div>
+ <div class="cbar" id="cbar">${o.bar}</div></div>`;
+}
+
 function fitOf(meals){const t=tg(),tol=S.profile.tol/100,pl=tot(meals),kT=kc(t);return Math.abs(kc(pl)-kT)<=kT*tol&&pl.p>=Math.ceil(t.p*(1-tol))}
 function pasteTo(dates,mode,lock){
  const r={n:0,locked:0,nofit:0};
@@ -518,12 +635,10 @@ function viewProg(){
 }
 function viewTargets(){
  const t=tg(),P=S.profile,k=kc(t);
- return `<div class="wrap two"><div class="left"><section class="card"><h2>Daily macro goal</h2><p class="lede">Calories come from your macros: 4 per gram of protein and carbs, 9 per gram of fat.</p>
+ return `<div class="wrap two"><div class="left"><section class="card"><h2>Personalized targets</h2><p class="lede">${P.calc?esc(calcSummary(P.calc)):'Answer a few questions about your body, goal, training and eating style. Lokcal works out your calories and macros and shows how.'}</p><div class="row"><button class="pri" data-act="calc">${P.calc?'Update my answers':'Build my targets'}</button></div></section><section class="card"><h2>Daily macro goal</h2><p class="lede">Calories come from your macros: 4 per gram of protein and carbs, 9 per gram of fat. Fine-tune any number here.</p>
  <div class="kbig" id="tk" style="margin-top:14px">${fmt(k)} <span style="font-size:20px">kcal</span></div><div class="split" id="tsplit">${split(t)}</div><p class="note" id="tpct">${pct(t)}</p>
  <div class="g3" style="margin-top:14px"><label class="f">Protein (g)<input id="tp" type="number" inputmode="numeric" min="0" value="${t.p}"></label><label class="f">Carbs (g)<input id="tc" type="number" inputmode="numeric" min="0" value="${t.c}"></label><label class="f">Fat (g)<input id="tf" type="number" inputmode="numeric" min="0" value="${t.f}"></label></div></section>
- <section class="card"><h3 style="font-size:22px">Starting point from bodyweight</h3><p class="lede">Protein about 1 g per lb, fat about 0.35 g per lb, carbs fill the rest. Adjust after two weeks of scale data.</p>
- <div class="g2" style="margin-top:12px"><label class="f">Bodyweight (lb)<input id="bw" type="number" inputmode="decimal" min="80" max="500" placeholder="185"></label><label class="f">Goal<select id="goal"><option value="12">Lose fat</option><option value="15" selected>Maintain</option><option value="17">Gain muscle</option></select></label></div>
- <div class="row"><button class="ghost" data-act="suggest">Fill in my targets</button></div></section></div>
+</div>
  <div class="right"><section class="card"><h3 style="font-size:22px">Lock rules</h3><div class="form" style="margin-top:12px">
  <label class="tog">Strict lock: only lock plans that hit the goal<input id="tstrict" type="checkbox" ${P.strict?'checked':''}></label>
  <label class="f">Calorie tolerance<select id="ttol">${[3,5,8,10].map(v=>`<option value="${v}" ${P.tol===v?'selected':''}>±${v}%</option>`).join('')}</select></label>
@@ -567,6 +682,8 @@ function renderSheet(){
   h=top(m.name)+`<div class="form"><span class="mu">${esc(m.serving)} per serving</span><div class="step"><button data-act="q:-0.25" aria-label="Less">−</button><output>${s.q} serv</output><button data-act="q:0.25" aria-label="More">+</button></div><span>${kc(sm)} kcal · ${macLine(sm)}</span>
   <label class="f">Meal<select id="eslot">${slots.map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
   <button class="pri" data-act="saveedit">Save</button><button class="ghost danger" data-act="delitem">Remove from plan</button></div>`;
+ }else if(s.kind==='calc'){
+  h=top('Build my targets')+calcForm();
  }else if(s.kind==='copyto'){
   const T=today(),src=CLIP,k=kc(tot(src.meals)),sel=s.sel;
   let cal='';for(let i=0;i<7;i++)cal+=`<small>${parse(addDays(T,i)).toLocaleDateString([],{weekday:'narrow'})}</small>`;
@@ -683,6 +800,14 @@ function act(a,arg){
  case'lock':{const d=mut(SEL);d.locked=true;d.lockedAt=Date.now();saveDay(SEL);render();scrollTo(0,0);toast(SEL>today()?`Locked. ${rel(SEL)} is decided.`:'Locked. Check meals off as you eat them.');break}
  case'unlock':openSheet({kind:'unlock',date:SEL});break;
  case'reason':$('#ur').value=arg;break;
+ case'calc':openSheet({kind:'calc',c:Object.assign(calcDefaults(),S.profile.calc||{})});break;
+ case'cset':{const i=arg.indexOf(':'),k=arg.slice(0,i),v=arg.slice(i+1),c=SH.c;
+  if(k==='units'&&v!==c.units){if(v==='metric'){if(+c.lb)c.kg=String(r1(c.lb*.45359));const ti=(+c.ft||0)*12+(+c.inch||0);if(ti)c.cm=String(Math.round(ti*2.54))}else{if(+c.kg)c.lb=String(Math.round(c.kg/.45359));if(+c.cm){const ti=Math.round(c.cm/2.54);c.ft=String(Math.floor(ti/12));c.inch=String(ti%12)}}}
+  if(k==='goal'&&v!==c.goal)c.pace=v==='gain'?'0.25':'0.5';
+  c[k]=v;const st=$('#shc').scrollTop;renderSheet();$('#shc').scrollTop=st;break}
+ case'capply':{const r=calc(SH.c);if(r.err)return;S.profile.targets={p:r.p,c:r.c,f:r.f};S.profile.calc=clone(SH.c);
+  if(SH.c.meals!=='keep'&&MEALSETS[SH.c.meals])S.profile.slots=[...MEALSETS[SH.c.meals]];
+  saveProf();closeSheet();render();toast(`Targets set: ${fmt(r.kcal)} kcal`);break}
  case'copyday':{const src=getDay(arg);if(!src.meals.length)return;CLIP={from:arg,meals:clone(src.meals),slots:src.slots?[...src.slots]:null};openSheet({kind:'copyto',sel:new Set(),mode:'replace',lock:false});break}
  case'cpick':{SH.sel.has(arg)?SH.sel.delete(arg):SH.sel.add(arg);renderSheet();break}
  case'cmode':SH.mode=arg;renderSheet();break;
@@ -740,6 +865,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SH)closeSheet()});
 document.addEventListener('input',e=>{
  const id=e.target.id;
+ if(e.target.dataset&&e.target.dataset.c&&SH&&SH.c&&e.target.type!=='checkbox'){SH.c[e.target.dataset.c]=e.target.value;updCalc()}
  if(id==='ai'&&SH)SH.aiText=e.target.value;
  if(id==='q'&&SH){SH.query=e.target.value;$('#sfl').innerHTML=results(SH.query,'pick')}
  if(id==='fq')$('#fl').innerHTML=results(e.target.value,'manage');
@@ -755,6 +881,7 @@ document.addEventListener('change',e=>{
  if(['tp','tc','tf'].includes(id)){P.targets={p:Math.max(0,Math.round(+$('#tp').value||0)),c:Math.max(0,Math.round(+$('#tc').value||0)),f:Math.max(0,Math.round(+$('#tf').value||0))};saveProf()}
  else if(id==='eslot'&&SH)SH.slot=e.target.value;
  else if(id==='clock'&&SH)SH.lock=e.target.checked;
+ else if(e.target.dataset&&e.target.dataset.c==='preg'&&SH&&SH.c){SH.c.preg=e.target.checked;updCalc()}
  else if(id==='upor'&&SH&&SH.u){SH.u.pi=+e.target.value;SH.u.q=uPortions(DB.L[SH.u.i])[SH.u.pi][1]===1?100:1;renderSheet()}
  else if(id==='ukeep'&&SH&&SH.u)SH.u.keep=e.target.checked;
  else if(id==='tstrict'){P.strict=e.target.checked;saveProf()}
