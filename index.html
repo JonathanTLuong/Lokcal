@@ -39,6 +39,33 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <style>
 .top{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,4vw) 16px}
 .top>*{max-width:1100px;margin-inline:auto}
+:root.hol{--red:light-dark(#b3122e,#c42a3f);--pc:light-dark(#b3122e,#ff6b7d);--fc:light-dark(#1e6b45,#5fbf8a);--cc:light-dark(#b8860b,#f2c14e);--gold:#e5b53a;--pine:light-dark(#0f4d32,#0b3423)}
+.hol .top{background:var(--pine);position:relative;overflow:hidden}
+.hol .top>*{position:relative;z-index:1}
+.hol .top::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.75;background-image:radial-gradient(circle,#fff 0 1.4px,transparent 2px),radial-gradient(circle,#fff 0 1px,transparent 1.6px),radial-gradient(circle,#fff 0 1.8px,transparent 2.4px);background-size:90px 90px,60px 60px,140px 140px;background-position:0 0,30px 20px,70px 50px;animation:snow 14s linear infinite}
+@keyframes snow{to{background-position:20px 90px,50px 80px,90px 190px}}
+.hol .chip,.hol .strip button.on{color:var(--pine)}
+.hol .chip.s-draft,.hol .chip.s-none{color:#fff}
+.hbtn{border:0;background:rgb(255 255 255/.16);color:#fff;border-radius:99px;min-height:36px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;cursor:pointer;flex:none}
+.hbtn svg{width:16px;height:16px}
+.hol .hbtn{background:#fff;color:var(--pine)}
+.bright{display:flex;align-items:center;gap:10px}
+.cd{display:block;font-weight:700;opacity:1}
+.hol .dot.s-locked,.hol .dot.s-kept,.hol .dot.s-partial,.hol .dot.s-off{border-radius:2px;box-shadow:inset 0 0 0 1.5px currentColor;background:linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat}
+.hol .dot.s-kept{background:currentColor}
+.hol .cell.s-kept{background:linear-gradient(var(--gold),var(--gold)) center/5px 100% no-repeat,linear-gradient(var(--gold),var(--gold)) center/100% 5px no-repeat,var(--red);text-shadow:0 0 3px var(--red)}
+.hol .cell.s-locked{background:linear-gradient(var(--gold),var(--gold)) center/4px 100% no-repeat,linear-gradient(var(--gold),var(--gold)) center/100% 4px no-repeat;box-shadow:inset 0 0 0 2px var(--red)}
+.wrapcard{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.gift{width:104px;height:104px;flex:none;overflow:visible}
+.gift .lid{transform-box:fill-box;transform-origin:100% 100%;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.gift.open .lid{transform:translate(6px,-12px) rotate(16deg)}
+.gift .spk{opacity:0}.gift.open .spk{opacity:1}
+.gift.drop .lid{animation:lid .7s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes lid{from{transform:translateY(-46px);opacity:0}}
+.tagc{position:relative;flex:1;border:2px solid var(--gold);border-radius:8px;padding:10px 12px 10px 22px;display:grid;gap:2px;background:var(--bg)}
+.tagc::before{content:"";position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--gold)}
+.tagc b{font-size:18px}
+.tagc span{font-size:14px;color:var(--mu)}
 .brand{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:800}
 .logo{display:flex;gap:6px;align-items:center;font-size:18px}
 .logo svg{width:20px;height:20px}
@@ -282,6 +309,8 @@ const ic={
  unlock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/></svg>',
  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
  spark:'<svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>',
+ gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="10" width="17" height="11" rx="1.5"/><path d="M2.5 10h19v-3h-19zM12 7v14M12 7c-1.5-3.5-6-4.5-6-1.5C6 7 12 7 12 7zM12 7c1.5-3.5 6-4.5 6-1.5C18 7 12 7 12 7z"/></svg>',
+ snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>',
  moon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>'
 };
 const FOODS=[
@@ -358,6 +387,12 @@ function status(d){
  const x=S.days[d];if(!x||!x.meals.length)return'none';if(!x.locked)return'draft';
  if(x.off.length)return'off';if(x.meals.every(m=>m.done))return'kept';return d>=today()?'locked':'partial';
 }
+const HOL=()=>!!(S.profile&&S.profile.holiday);
+const lb=k=>HOL()&&k==='locked'?'Wrapped':LBL[k];
+const LK=()=>HOL()?ic.gift:ic.lock;
+let JUST=null;
+function xmasCount(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();if(m===11&&d<25){const k=Math.round((new Date(y,11,25)-new Date(y,11,d))/864e5);return `${k} day${k===1?'':'s'} to Christmas`}if(m===11&&d===25)return 'Merry Christmas';if(m===11)return `${32-d} day${32-d===1?'':'s'} to New Year`;return ''}
+const giftSVG=(open,drop)=>`<svg class="gift ${open?'open':''} ${drop?'drop':''}" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="42" ry="5" fill="currentColor" opacity=".12"/><rect x="22" y="54" width="76" height="56" rx="4" fill="var(--red)"/><rect x="22" y="54" width="22" height="56" rx="4" fill="#000" opacity=".14"/><rect x="54" y="54" width="12" height="56" fill="var(--gold)"/><g class="spk" fill="var(--gold)"><path d="M30 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M92 18l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"/><path d="M62 8l1.2 3.6 3.6 1.2-3.6 1.2-1.2 3.6-1.2-3.6-3.6-1.2 3.6-1.2z"/></g><g class="lid"><rect x="16" y="40" width="88" height="18" rx="3" fill="var(--red)"/><rect x="16" y="52" width="88" height="6" fill="#000" opacity=".16"/><rect x="54" y="40" width="12" height="18" fill="var(--gold)"/><path d="M60 40C46 20 28 28 42 40Z" fill="var(--gold)"/><path d="M60 40C74 20 92 28 78 40Z" fill="var(--gold)"/><path d="M60 40C50 26 38 30 45 38" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="2"/><circle cx="60" cy="39" r="5.5" fill="#c99a1e"/></g></svg>`;
 const LBL={none:'Not planned',draft:'Planning',locked:'Locked',kept:'Kept',partial:'Missed items',off:'Off plan'};
 const ahead=x=>x.locked&&x.lockedAt&&x.lockedAt<parse(x.date).getTime();
 function rel(d){const n=Math.round((parse(d)-parse(today()))/864e5);return n===0?'Today':n===1?'Tomorrow':n===-1?'Yesterday':parse(d).toLocaleDateString([],{weekday:'long'})}
@@ -434,18 +469,19 @@ const qtxt=m=>m.q===1?m.serving:`${m.q} × ${m.serving}`;
 /* ---------- render ---------- */
 function syncText(){if(S.sample)return'Sample data';if(syncNote)return syncNote;return 'Saved on this phone'}
 function renderTop(){
- const T=today();let h=`<div class="brand"><span class="logo">${ic.lock}Lokcal</span><span class="sync">${esc(syncText())}</span></div>`;
+ const T=today();const cd=HOL()?xmasCount():'';let h=`<div class="brand"><span class="logo">${LK()}Lokcal</span><span class="bright"><span class="sync">${cd?`<span class="cd">${cd}</span>`:''}${esc(syncText())}</span><button class="hbtn" data-act="holiday" aria-pressed="${HOL()}" aria-label="Holiday mode ${HOL()?'on':'off'}">${ic.snow}${HOL()?'Holiday on':'Holiday'}</button></span></div>`;
  if(!S.profile){$('#top').innerHTML=h;return}
  if(VIEW==='day'){
   const st=status(SEL),x=getDay(SEL);
-  const chip=st==='locked'||st==='kept'||st==='partial'||st==='off'?`${ic.lock}${LBL[st]}`:LBL[st];
-  let strip='';for(let i=-3;i<=3;i++){const d=addDays(SEL,i),dt=parse(d);strip+=`<button data-act="date:${d}" class="${d===SEL?'on':''} ${d===T?'td':''}" aria-label="${esc(long(d))}, ${LBL[status(d)]}"><small>${dt.toLocaleDateString([],{weekday:'narrow'})}</small><b>${dt.getDate()}</b><span class="dot s-${status(d)}"></span></button>`}
-  h+=`<div class="ttl"><h1>${rel(SEL)}</h1><span class="chip s-${st}">${chip}</span></div><p class="sub">${long(SEL)}${x.locked&&x.lockedAt?` · locked ${when(x.lockedAt,SEL)}`:''}</p><div class="strip">${strip}</div>`;
+  const chip=st==='locked'||st==='kept'||st==='partial'||st==='off'?`${LK()}${lb(st)}`:lb(st);
+  let strip='';for(let i=-3;i<=3;i++){const d=addDays(SEL,i),dt=parse(d);strip+=`<button data-act="date:${d}" class="${d===SEL?'on':''} ${d===T?'td':''}" aria-label="${esc(long(d))}, ${lb(status(d))}"><small>${dt.toLocaleDateString([],{weekday:'narrow'})}</small><b>${dt.getDate()}</b><span class="dot s-${status(d)}"></span></button>`}
+  h+=`<div class="ttl"><h1>${rel(SEL)}</h1><span class="chip s-${st}">${chip}</span></div><p class="sub">${long(SEL)}${x.locked&&x.lockedAt?` · ${HOL()?'wrapped':'locked'} ${when(x.lockedAt,SEL)}`:''}</p><div class="strip">${strip}</div>`;
  }else h+=`<div class="ttl"><h1>${{foods:'My foods',progress:'Progress',targets:'Targets'}[VIEW]}</h1></div>`;
  $('#top').innerHTML=h;
 }
 function render(){
  if(!S.profile)return;
+ document.documentElement.classList.toggle('hol',HOL());
  renderTop();
  const ban=S.sample?`<div class="banner"><span><b>Sample data.</b> Four weeks of example history so you can try everything. Tap Start fresh to set up your own plan; nothing is saved until then.</span><button class="ghost" data-act="fresh">Start fresh</button></div>`:'';
  $('#main').innerHTML=ban+({day:viewDay,foods:viewFoods,progress:viewProg,targets:viewTargets}[VIEW])();
@@ -588,18 +624,19 @@ function viewDay(){
    <div class="fr"><span>Protein at least ${pMin} g</span><em class="${pOk?'ok':'no'}">${pOk?fmt(pl.p)+' g':d(pl.p,pMin,'g')}</em></div>
    <div class="fr"><span>Carbs <span class="mu">(flexible)</span></span><em>${d(pl.c,t.c,'g')}</em></div>
    <div class="fr"><span>Fat <span class="mu">(flexible)</span></span><em>${d(pl.f,t.f,'g')}</em></div></div>
-   <button class="pri" data-act="lock" ${can?'':'disabled'}>${ic.lock}${fit?`Lock ${esc(relLow(SEL))}'s plan`:'Lock anyway'}</button>
-   ${fit?`<p class="hint">After locking you can't add or swap food without logging a reason.</p>`:can?`<p class="hint">Strict lock is off, so you can lock a plan that misses its goal.</p>`:`<p class="hint">Get calories within ${S.profile.tol}% and protein to ${pMin} g to lock. Strict lock can be changed in Targets.</p>`}<div class="row"><button class="ghost" data-act="copyday:${SEL}">Copy this plan to other days</button>${pasteBtn(SEL)}</div></section>`;
+   <button class="pri" data-act="lock" ${can?'':'disabled'}>${LK()}${fit?`${HOL()?'Wrap':'Lock'} ${esc(relLow(SEL))}'s plan`:HOL()?'Wrap anyway':'Lock anyway'}</button>
+   ${fit?`<p class="hint">${HOL()?"Once it's wrapped, you can't add or swap food without unwrapping it early and writing why on the gift tag.":"After locking you can't add or swap food without logging a reason."}</p>`:can?`<p class="hint">Strict lock is off, so you can lock a plan that misses its goal.</p>`:`<p class="hint">Get calories within ${S.profile.tol}% and protein to ${pMin} g to lock. Strict lock can be changed in Targets.</p>`}<div class="row"><button class="ghost" data-act="copyday:${SEL}">Copy this plan to other days</button>${pasteBtn(SEL)}</div></section>`;
   }
  }else{
   const fut=SEL>T;
-  hd=fut?`Locked in for ${relLow(SEL)}`:`${fmt(kE)} of ${fmt(kP)} kcal eaten`;
+  hd=fut?`${HOL()?'Wrapped':'Locked in'} for ${relLow(SEL)}`:`${fmt(kE)} of ${fmt(kP)} kcal eaten`;
   sub=fut?`${fmt(kP)} kcal planned · check meals off on the day`:`${dn} of ${n} planned items checked${x.off.length?` · ${x.off.length} off plan`:''}`;
   const tmw=addDays(T,1),ts=status(tmw);
-  box=`<section class="card">${fut?`<p class="lede" style="margin:0">The plan is set. Come back ${relLow(SEL)} and tick each item as you eat it.</p>`:`<div class="prog"><i style="width:${n?dn/n*100:0}%"></i></div><p class="mu" style="font-size:14px">${dn===n&&!x.off.length?'Every planned item eaten, nothing extra. Day kept.':dn===n?'Plan finished, but off-plan food was logged.':`${n-dn} item${n-dn===1?'':'s'} left on the plan`}</p>`}
-  ${ahead(x)?`<span class="badge">${ic.moon}Locked the night before</span>`:''}
-  <div class="row">${SEL===T?(ts==='none'||ts==='draft'?`<button class="pri" data-act="date:${tmw}">Plan tomorrow</button>`:`<button class="ghost" data-act="date:${tmw}">${ic.lock}Tomorrow is locked</button>`):''}
-  <button class="ghost" data-act="unlock">${ic.unlock}Change plan</button><button class="ghost" data-act="copyday:${SEL}">Copy day</button></div></section>`;
+  const kept=status(SEL)==='kept',gift=HOL()?`<div class="wrapcard">${giftSVG(kept,JUST===SEL)}<div class="tagc"><b>${kept?'Kept':'Wrapped'}</b><span>${x.lockedAt?`Wrapped ${when(x.lockedAt,SEL)}`:''}</span><span>${kept?'Every planned item eaten. A gift to future you.':fut?`Opens ${relLow(SEL)}. No peeking.`:x.off.length?'Something extra got eaten. Get back on plan next meal.':`${n-dn} item${n-dn===1?'':'s'} left inside.`}</span></div></div>`:'';JUST=null;
+  box=`<section class="card">${gift}${fut?`<p class="lede" style="margin:0">The plan is set. Come back ${relLow(SEL)} and tick each item as you eat it.</p>`:`<div class="prog"><i style="width:${n?dn/n*100:0}%"></i></div><p class="mu" style="font-size:14px">${dn===n&&!x.off.length?'Every planned item eaten, nothing extra. Day kept.':dn===n?'Plan finished, but off-plan food was logged.':`${n-dn} item${n-dn===1?'':'s'} left on the plan`}</p>`}
+  ${ahead(x)?`<span class="badge">${ic.moon}${HOL()?'Wrapped':'Locked'} the night before</span>`:''}
+  <div class="row">${SEL===T?(ts==='none'||ts==='draft'?`<button class="pri" data-act="date:${tmw}">Plan tomorrow</button>`:`<button class="ghost" data-act="date:${tmw}">${LK()}Tomorrow is ${HOL()?'wrapped':'locked'}</button>`):''}
+  <button class="ghost" data-act="unlock">${HOL()?ic.gift+'Unwrap early':ic.unlock+'Change plan'}</button><button class="ghost" data-act="copyday:${SEL}">Copy day</button></div></section>`;
  }
  const left=`<section class="card"><h2>${esc(hd)}</h2><p class="lede">${esc(sub)}</p>${bars(x,x.locked)}</section>${box}`;
  const slots=daySlots(SEL);
@@ -617,7 +654,7 @@ function viewDay(){
   <div class="addrow"><button class="add" data-act="offadd">+ Log something off plan</button><button class="add desc" data-act="offdesc">${ic.spark}Describe it</button></div><p class="note">Off-plan food counts toward what you ate and breaks the day's streak. Be honest; the plan only works if the log is true.</p></section>`;
  }
  if(!x.locked)right=`<div><button class="ghost" style="width:100%" data-act="slots:${SEL}">Adjust meals for ${esc(relLow(SEL))}</button>${x.slots?`<p class="note">This day has its own meal list (${x.slots.length} meals). Your default has ${S.profile.slots.length}.</p>`:''}</div>`+right;
- if(x.unlocks.length)right+=`<section class="slot log"><div class="slh"><h3>Plan changes</h3><span>${x.unlocks.length}×</span></div>${x.unlocks.map(u=>`<p><b>${when(u.at,SEL)}</b> · ${esc(u.reason)}</p>`).join('')}</section>`;
+ if(x.unlocks.length)right+=`<section class="slot log"><div class="slh"><h3>${HOL()?'Gift tags':'Plan changes'}</h3><span>${x.unlocks.length}×</span></div>${x.unlocks.map(u=>`<p><b>${when(u.at,SEL)}</b> · ${esc(u.reason)}</p>`).join('')}</section>`;
  return `<div class="wrap two"><div class="left">${left}</div><div class="right">${right}</div></div>`;
 }
 function viewFoods(){
@@ -635,12 +672,12 @@ function viewProg(){
  const pHit=done.length?Math.round(done.reduce((a,d)=>{const x=S.days[d];return a+Math.min(1.2,tot([...x.meals.filter(m=>m.done),...x.off]).p/tg().p)},0)/done.length*100):0;
  const st=streak(),start=addDays(T,-27);
  let hdr='';for(let i=0;i<7;i++)hdr+=`<small>${parse(addDays(start,i)).toLocaleDateString([],{weekday:'narrow'})}</small>`;
- let cells='';for(let i=0;i<28;i++){const d=addDays(start,i),s=status(d);cells+=`<button class="cell s-${s} ${d===T?'td':''}" data-act="go:${d}" aria-label="${esc(long(d))}: ${LBL[s]}">${parse(d).getDate()}</button>`}
- const recent=past.slice(0,10).map(d=>{const x=getDay(d),s=status(d);return `<tr><td><button data-act="go:${d}">${esc(rel(d)==='Today'||rel(d)==='Yesterday'?rel(d):parse(d).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))}</button></td><td>${LBL[s]}</td><td class="n">${x.meals.length?fmt(kc(tot([...x.meals.filter(m=>m.done),...x.off]))):'–'}</td><td class="n">${x.meals.length?fmt(kc(tot(x.meals))):'–'}</td></tr>`}).join('');
- return `<div class="wrap two"><div class="left"><section class="card"><div class="big"><b>${st}</b><span>day streak</span></div><p class="lede">${done.length?`You kept ${kept} of ${done.length} locked days in the last four weeks.`:'Lock a plan and eat exactly that to start a streak.'}</p>
- <div class="stats"><div><b>${done.length?Math.round(kept/done.length*100):0}%</b><span>locked days kept</span></div><div><b>${locked.length?Math.round(ah/locked.length*100):0}%</b><span>planned the night before</span></div><div><b>${pHit}%</b><span>of protein goal eaten, on average</span></div><div><b>${offs}</b><span>off-plan items</span></div><div><b>${unl}</b><span>plan changes</span></div><div><b>${28-locked.length}</b><span>days never locked</span></div></div></section></div>
+ let cells='';for(let i=0;i<28;i++){const d=addDays(start,i),s=status(d);cells+=`<button class="cell s-${s} ${d===T?'td':''}" data-act="go:${d}" aria-label="${esc(long(d))}: ${lb(s)}">${parse(d).getDate()}</button>`}
+ const recent=past.slice(0,10).map(d=>{const x=getDay(d),s=status(d);return `<tr><td><button data-act="go:${d}">${esc(rel(d)==='Today'||rel(d)==='Yesterday'?rel(d):parse(d).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))}</button></td><td>${lb(s)}</td><td class="n">${x.meals.length?fmt(kc(tot([...x.meals.filter(m=>m.done),...x.off]))):'–'}</td><td class="n">${x.meals.length?fmt(kc(tot(x.meals))):'–'}</td></tr>`}).join('');
+ return `<div class="wrap two"><div class="left"><section class="card"><div class="big"><b>${st}</b><span>day streak</span></div><p class="lede">${done.length?`You kept ${kept} of ${done.length} ${HOL()?'wrapped':'locked'} days in the last four weeks.`:'Lock a plan and eat exactly that to start a streak.'}</p>
+ <div class="stats"><div><b>${done.length?Math.round(kept/done.length*100):0}%</b><span>${HOL()?'wrapped':'locked'} days kept</span></div><div><b>${locked.length?Math.round(ah/locked.length*100):0}%</b><span>planned the night before</span></div><div><b>${pHit}%</b><span>of protein goal eaten, on average</span></div><div><b>${offs}</b><span>off-plan items</span></div><div><b>${unl}</b><span>plan changes</span></div><div><b>${28-locked.length}</b><span>days never ${HOL()?'wrapped':'locked'}</span></div></div></section></div>
  <div class="right"><section class="card"><h2>Last four weeks</h2><div class="cal">${hdr}${cells}</div>
- <div class="lgd"><span><i style="background:var(--red)"></i>Kept</span><span><i style="background:repeating-linear-gradient(-45deg,var(--red) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1.5px var(--red)"></i>Locked, items missed</span><span><i style="box-shadow:inset 0 0 0 2px var(--red);background:radial-gradient(circle at 70% 30%,var(--cc) 0 3px,transparent 3.5px)"></i>Off plan</span><span><i style="box-shadow:inset 0 0 0 2px var(--ln)"></i>Not locked</span></div></section>
+ <div class="lgd"><span><i style="background:${HOL()?'linear-gradient(var(--gold),var(--gold)) center/3px 100% no-repeat,linear-gradient(var(--gold),var(--gold)) center/100% 3px no-repeat,':''}var(--red)"></i>Kept</span><span><i style="background:repeating-linear-gradient(-45deg,var(--red) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1.5px var(--red)"></i>${HOL()?'Wrapped, items missed':'Locked, items missed'}</span><span><i style="box-shadow:inset 0 0 0 2px var(--red);background:radial-gradient(circle at 70% 30%,var(--cc) 0 3px,transparent 3.5px)"></i>Off plan</span><span><i style="box-shadow:inset 0 0 0 2px var(--ln)"></i>${HOL()?'Not wrapped':'Not locked'}</span></div></section>
  <section class="card"><h2>Recent days</h2><div class="scroll"><table><thead><tr><th>Day</th><th>Result</th><th class="n">Eaten kcal</th><th class="n">Planned</th></tr></thead><tbody>${recent}</tbody></table></div></section></div></div>`;
 }
 function viewTargets(){
@@ -704,7 +741,7 @@ function renderSheet(){
   <div class="chips"><button data-act="cquick:tomorrow">Tomorrow</button><button data-act="cquick:week">Next 7 days</button><button data-act="cquick:weekdays">Weekdays</button><button data-act="cquick:same">Every ${parse(src.from).toLocaleDateString([],{weekday:'long'})}</button><button data-act="cquick:clear">Clear</button></div>
   <div class="cal" style="max-width:none;margin-top:0">${cal}</div>
   ${has?`<p class="grp" style="margin:0">${has} of these day${has===1?' already has':'s already have'} a plan</p><div class="seg"><button class="${s.mode==='replace'?'on':''}" data-act="cmode:replace">Replace it</button><button class="${s.mode==='add'?'on':''}" data-act="cmode:add">Add to it</button></div>`:''}
-  <label class="tog">Lock these days now<input id="clock" type="checkbox" ${s.lock?'checked':''}></label>
+  <label class="tog">${HOL()?'Wrap':'Lock'} these days now<input id="clock" type="checkbox" ${s.lock?'checked':''}></label>
   <button class="pri" data-act="cgo" ${sel.size?'':'disabled'}>${sel.size?`Paste into ${sel.size} day${sel.size===1?'':'s'}`:'Pick at least one day'}</button>
   <p class="note">The plan stays copied, so you can also open any day and tap Paste.</p></div>`;
  }else if(s.kind==='pastehere'){
@@ -719,8 +756,8 @@ function renderSheet(){
   ${s.date?`<label class="tog">Also make this my default<input id="sldef" type="checkbox"></label>`:'<p class="note">Removing a meal keeps any food already planned under it.</p>'}
   <p class="err" id="slerr"></p><button class="pri" data-act="slsave">Save meals</button></div>`;
  }else if(s.kind==='unlock'){
-  h=top('Change a locked plan?')+`<div class="form"><p class="lede" style="margin:0">You can, but it goes on the record for ${esc(relLow(s.date))}. What changed?</p><div class="chips">${['Plans changed','Eating out','Not hungry','Swapping a food','Planned wrong amounts'].map(r=>`<button data-act="reason:${r}">${r}</button>`).join('')}</div>
-  <textarea id="ur" placeholder="Reason"></textarea><p class="err" id="uerr"></p><button class="pri" data-act="dounlock">${ic.unlock}Unlock and edit</button><button class="ghost" data-act="close">Keep it locked</button></div>`;
+  h=top(HOL()?'Unwrap this plan early?':'Change a locked plan?')+`<div class="form"><p class="lede" style="margin:0">${HOL()?`You can, but the reason gets written on ${esc(relLow(s.date))}'s gift tag.`:`You can, but it goes on the record for ${esc(relLow(s.date))}.`} What changed?</p><div class="chips">${['Plans changed','Eating out','Not hungry','Swapping a food','Planned wrong amounts'].map(r=>`<button data-act="reason:${r}">${r}</button>`).join('')}</div>
+  <textarea id="ur" placeholder="Reason"></textarea><p class="err" id="uerr"></p><button class="pri" data-act="dounlock">${HOL()?ic.gift+'Unwrap and edit':ic.unlock+'Unlock and edit'}</button><button class="ghost" data-act="close">${HOL()?'Keep it wrapped':'Keep it locked'}</button></div>`;
  }else if(s.kind==='food'){
   const f=S.profile.foods.find(x=>x.id===s.id)||{name:'',serving:'1 serving',p:'',c:'',f:''};
   h=top(s.id==='new'?'New food':'Edit food')+`<div class="form"><label class="f">Name<input id="cn" value="${esc(f.name)}"></label><label class="f">Serving<input id="cs" value="${esc(f.serving)}"></label>
@@ -812,12 +849,13 @@ function act(a,arg){
  case'saveedit':{const m=mut(SH.date).meals.find(i=>i.id===SH.id);m.q=SH.q;m.slot=$('#eslot').value;saveDay(SH.date);closeSheet();render();break}
  case'delitem':{const d=mut(SH.date);d.meals=d.meals.filter(i=>i.id!==SH.id);saveDay(SH.date);closeSheet();render();break}
  case'tick':{if(SEL>today())return;const d=mut(SEL),m=d.meals.find(i=>i.id===arg);m.done=!m.done;m.doneAt=m.done?Date.now():null;saveDay(SEL);render();
-  if(status(SEL)==='kept')toast(`Day kept. Streak: ${streak()}`);break}
+  if(status(SEL)==='kept')toast(HOL()?`Gift opened: day kept. Streak: ${streak()}`:`Day kept. Streak: ${streak()}`);break}
  case'offdel':{const d=mut(SEL);d.off=d.off.filter(o=>o.id!==arg);saveDay(SEL);render();break}
- case'lock':{const d=mut(SEL);d.locked=true;d.lockedAt=Date.now();saveDay(SEL);render();scrollTo(0,0);toast(SEL>today()?`Locked. ${rel(SEL)} is decided.`:'Locked. Check meals off as you eat them.');break}
+ case'lock':{const d=mut(SEL);d.locked=true;d.lockedAt=Date.now();saveDay(SEL);render();scrollTo(0,0);JUST=HOL()?SEL:null;render();toast(HOL()?(SEL>today()?`Wrapped. ${rel(SEL)} is decided.`:'Wrapped. Check meals off as you eat them.'):SEL>today()?`Locked. ${rel(SEL)} is decided.`:'Locked. Check meals off as you eat them.');break}
  case'unlock':openSheet({kind:'unlock',date:SEL});break;
  case'reason':$('#ur').value=arg;break;
  case'ctop':{$('#shc').scrollTo({top:0,behavior:'smooth'});SH.c._tried=true;markMiss();break}
+ case'holiday':S.profile.holiday=!HOL();saveProf();render();toast(HOL()?'Holiday mode on. Locked days are now wrapped presents.':'Holiday mode off');break;
  case'calc':openSheet({kind:'calc',c:Object.assign(calcDefaults(),S.profile.calc||{})});break;
  case'cset':{const i=arg.indexOf(':'),k=arg.slice(0,i),v=arg.slice(i+1),c=SH.c;
   if(k==='units'&&v!==c.units){if(v==='metric'){if(+c.lb)c.kg=String(r1(c.lb*.45359));const ti=(+c.ft||0)*12+(+c.inch||0);if(ti)c.cm=String(Math.round(ti*2.54))}else{if(+c.kg)c.lb=String(Math.round(c.kg/.45359));if(+c.cm){const ti=Math.round(c.cm/2.54);c.ft=String(Math.floor(ti/12));c.inch=String(ti%12)}}}
@@ -858,7 +896,7 @@ function act(a,arg){
   }
   closeSheet();render();toast('Meals updated');break}
  case'dounlock':{const r=$('#ur').value.trim();if(r.length<3){$('#uerr').textContent='Write a short reason. It stays on this day.';return}
-  const d=mut(SH.date);d.locked=false;d.unlocks.push({at:Date.now(),reason:r.slice(0,140)});saveDay(SH.date);closeSheet();render();toast('Unlocked. Lock it again when you are done.');break}
+  const d=mut(SH.date);d.locked=false;d.unlocks.push({at:Date.now(),reason:r.slice(0,140)});saveDay(SH.date);closeSheet();render();toast(HOL()?'Unwrapped. Wrap it again when you are done.':'Unlocked. Lock it again when you are done.');break}
  case'copy':{const src=S.days[arg];if(!src)return;const d=mut(SEL);if(src.slots&&!d.meals.length)d.slots=[...src.slots];d.meals=d.meals.concat(src.meals.map(m=>({...m,id:uid(),done:false,doneAt:null})));saveDay(SEL);render();toast(`Copied ${src.meals.length} items`);break}
  case'food':openSheet({kind:'food',id:arg});break;
  case'savefood':{const f=readFood();if(!f)return;if(SH.id==='new')S.profile.foods.push({id:uid(),...f});else Object.assign(S.profile.foods.find(o=>o.id===SH.id),f);saveProf();closeSheet();render();break}
