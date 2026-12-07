@@ -42,6 +42,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 :root.hol{--red:light-dark(#b3122e,#c42a3f);--pc:light-dark(#b3122e,#ff6b7d);--fc:light-dark(#1e6b45,#5fbf8a);--cc:light-dark(#b8860b,#f2c14e);--gold:#e5b53a;--pine:light-dark(#0f4d32,#0b3423)}
 .hol .top{background:var(--pine);position:relative;overflow:hidden}
 .hol .top>*{position:relative;z-index:1}
+.sleigh{display:none}
+.hol .top>.sleigh{display:block;position:absolute;top:6px;left:0;width:min(230px,58vw);z-index:0;margin:0;max-width:none;pointer-events:none;color:#fff;opacity:.6;transform:translateX(-320px);animation:fly 30s linear 3s infinite}
+.sleigh svg{display:block;width:100%;height:auto;animation:bob 1.3s ease-in-out infinite alternate}
+.sleigh .lg1{animation:gallop .45s steps(2) infinite}
+@keyframes fly{0%{transform:translate(-320px,58px) rotate(-6deg)}22%{transform:translate(calc(100vw + 40px),4px) rotate(-8deg)}22.01%,100%{transform:translate(calc(100vw + 40px),4px) rotate(-8deg)}}
+@keyframes bob{to{transform:translateY(6px)}}
+@keyframes gallop{50%{transform:translateY(-1px)}}
 .hol .top::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.75;background-image:radial-gradient(circle,#fff 0 1.4px,transparent 2px),radial-gradient(circle,#fff 0 1px,transparent 1.6px),radial-gradient(circle,#fff 0 1.8px,transparent 2.4px);background-size:90px 90px,60px 60px,140px 140px;background-position:0 0,30px 20px,70px 50px;animation:snow 14s linear infinite}
 @keyframes snow{to{background-position:20px 90px,50px 80px,90px 190px}}
 .hol .chip,.hol .strip button.on{color:var(--pine)}
@@ -88,7 +95,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .dot.s-off{background:radial-gradient(circle,currentColor 0 2px,transparent 2.5px)}
 .dot.s-none{opacity:.3}
 </style>
-<header class="top" id="top"><div class="brand"><span class="logo">Lokcal</span></div><div class="ttl"><h1>Today</h1></div></header>
+<header class="top" id="top"><div id="topc"><div class="brand"><span class="logo">Lokcal</span></div><div class="ttl"><h1>Today</h1></div></div><div class="sleigh" aria-hidden="true"><svg viewBox="0 0 260 64" fill="currentColor"><defs><g id="rd"><path d="M7 17c0-4 5-6 12-6s11 1 13 3l5-6 2-5 3 1-2 6c0 2-2 3-4 3l-3 4c0 3-2 5-4 5H13c-3 0-6-2-6-5z"/><path d="M39 3l-2-4M38 1l-4-2M40 3l1-5M40.5 0l3-2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path class="lg1" d="M26 20l7 5M28 20l8 2M13 21l-7 5M15 21l-8 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M7 15l-4-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g></defs>
+<path d="M55 25C95 22 135 18 214 12" fill="none" stroke="currentColor" stroke-width="1" opacity=".8"/>
+<use href="#rd" x="96" y="16"/><use href="#rd" x="140" y="10"/><use href="#rd" x="184" y="3"/>
+<path d="M12 30c-2-8 3-15 11-15 3-3 7-3 8 0 7 1 10 8 8 15z" stroke="var(--pine)" stroke-width="1.6" paint-order="stroke"/>
+<path d="M28 15l3-3 2 3" fill="none" stroke="var(--pine)" stroke-width="1.4"/>
+<path d="M35 31c0-7 3-11 8-11s8 4 8 11z" stroke="var(--pine)" stroke-width="1.6" paint-order="stroke"/>
+<circle cx="44" cy="15" r="5.2" stroke="var(--pine)" stroke-width="1.6" paint-order="stroke"/>
+<path d="M39.2 13.5c.2-6 6-8.6 9.6-5.2l1 4.6z" stroke="var(--pine)" stroke-width="1.6" paint-order="stroke"/>
+<path d="M40 9c-4-4-9-3-11 1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="28.6" cy="10.8" r="2.5" stroke="var(--pine)" stroke-width="1.6" paint-order="stroke"/>
+<path d="M45 16.5c4 0 6 3 4 7-2-1-5-2-6-5z" stroke="var(--pine)" stroke-width="1.6" paint-order="stroke"/>
+<path d="M49 25l7-2" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+<path d="M8 42l4-13h48c6 0 9 4 10 8l1 5z" stroke="var(--pine)" stroke-width="1.6" paint-order="stroke"/>
+<path d="M2 52c-3-4 0-8 4-6h62c8 0 10-4 12-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M14 42l-3 6M60 42l3 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div></header>
 
 <style>
 main{padding:16px max(16px,4vw) calc(100px + env(safe-area-inset-bottom,0px))}
@@ -470,14 +490,14 @@ const qtxt=m=>m.q===1?m.serving:`${m.q} × ${m.serving}`;
 function syncText(){if(S.sample)return'Sample data';if(syncNote)return syncNote;return 'Saved on this phone'}
 function renderTop(){
  const T=today();const cd=HOL()?xmasCount():'';let h=`<div class="brand"><span class="logo">${LK()}Lokcal</span><span class="bright"><span class="sync">${cd?`<span class="cd">${cd}</span>`:''}${esc(syncText())}</span><button class="hbtn" data-act="holiday" aria-pressed="${HOL()}" aria-label="Holiday mode ${HOL()?'on':'off'}">${ic.snow}${HOL()?'Holiday on':'Holiday'}</button></span></div>`;
- if(!S.profile){$('#top').innerHTML=h;return}
+ if(!S.profile){$('#topc').innerHTML=h;return}
  if(VIEW==='day'){
   const st=status(SEL),x=getDay(SEL);
   const chip=st==='locked'||st==='kept'||st==='partial'||st==='off'?`${LK()}${lb(st)}`:lb(st);
   let strip='';for(let i=-3;i<=3;i++){const d=addDays(SEL,i),dt=parse(d);strip+=`<button data-act="date:${d}" class="${d===SEL?'on':''} ${d===T?'td':''}" aria-label="${esc(long(d))}, ${lb(status(d))}"><small>${dt.toLocaleDateString([],{weekday:'narrow'})}</small><b>${dt.getDate()}</b><span class="dot s-${status(d)}"></span></button>`}
   h+=`<div class="ttl"><h1>${rel(SEL)}</h1><span class="chip s-${st}">${chip}</span></div><p class="sub">${long(SEL)}${x.locked&&x.lockedAt?` · ${HOL()?'wrapped':'locked'} ${when(x.lockedAt,SEL)}`:''}</p><div class="strip">${strip}</div>`;
  }else h+=`<div class="ttl"><h1>${{foods:'My foods',progress:'Progress',targets:'Targets'}[VIEW]}</h1></div>`;
- $('#top').innerHTML=h;
+ $('#topc').innerHTML=h;
 }
 function render(){
  if(!S.profile)return;
