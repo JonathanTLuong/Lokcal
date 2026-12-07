@@ -210,6 +210,10 @@ textarea{min-height:90px;resize:vertical}
 .mres div{border-top:3px solid var(--col);padding-top:4px}
 .mres b{display:block;font-size:22px;line-height:1.2}
 .mres span{font-size:13px;color:var(--mu)}
+.req{display:none;color:var(--pc);font-weight:700}
+#cform.tried.miss-sex .req{display:inline}
+#cform.tried.miss-sex #lsex+.seg button{border-color:color-mix(in srgb,var(--pc) 60%,transparent)}
+#cform.tried.miss-age .q-age input,#cform.tried.miss-height .q-height input,#cform.tried.miss-weight .q-weight input{border-color:var(--pc)}
 .cbar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));margin:16px calc(-1*max(16px,4vw)) calc(-20px - env(safe-area-inset-bottom,0px));padding:12px max(16px,4vw) calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--ln);display:flex;gap:12px;align-items:center;justify-content:space-between}
 .cbar b{font-size:20px;white-space:nowrap}
 .cbar span{font-size:13px;color:var(--mu);display:block}
@@ -473,10 +477,12 @@ const calcDefaults=()=>({units:'us',sex:'',age:'',ft:'',inch:'',cm:'',lb:'',kg:'
 function calc(c){
  const us=c.units!=='metric',num=v=>parseFloat(v);
  const kg=us?num(c.lb)*.45359:num(c.kg),cm=us?((num(c.ft)||0)*12+(num(c.inch)||0))*2.54:num(c.cm),age=num(c.age),bf=num(c.bf);
- if(!c.sex)return{err:'Start with the questions about you.'};
- if(!(age>=18&&age<=100))return{err:age>0&&age<18?'This calculator is built for adults. Under 18, set targets with a doctor or dietitian.':'Enter your age.'};
- if(!(cm>=120&&cm<=230))return{err:'Enter your height.'};
- if(!(kg>=35&&kg<=320))return{err:'Enter your weight.'};
+ const miss=[];if(!c.sex)miss.push('sex');if(!(age>0))miss.push('age');if(!(cm>0))miss.push('height');if(!(kg>0))miss.push('weight');
+ if(miss.length)return{err:`Still needed: ${miss.map(m=>m==='sex'?'Male or Female':m).join(', ')}.`,miss};
+ if(age<18)return{err:'This calculator is built for adults. Under 18, set targets with a doctor or dietitian.',miss:['age']};
+ if(age>100)return{err:'Check your age.',miss:['age']};
+ if(!(cm>=120&&cm<=230))return{err:`Check your height${us?' (feet and inches)':' (cm)'}.`,miss:['height']};
+ if(!(kg>=35&&kg<=320))return{err:`Check your weight${us?' (lb)':' (kg)'}.`,miss:['weight']};
  const lb=kg/.45359,hasBf=bf>=3&&bf<=60,lbm=hasBf?kg*(1-bf/100):0,bmi=kg/((cm/100)**2);
  const bmr=hasBf?370+21.6*lbm:10*kg+6.25*cm-5*age+(c.sex==='m'?5:-161);
  const neat={desk:1.2,light:1.35,active:1.5,very:1.65}[c.move]||1.35;
@@ -516,23 +522,24 @@ function calc(c){
 function calcSummary(c){const A=APPROACH[c.appr]||APPROACH.balanced;return `${GOALS[c.goal]||''} · ${+c.sDays||0} strength + ${+c.cDays||0} cardio a week · ${A.n}`}
 function calcResHTML(){
  const r=calc(SH.c);
- if(r.err)return{res:`<p class="note">${esc(r.err)}</p>`,bar:`<div><b>Your targets</b><span>${esc(r.err)}</span></div><button class="pri" disabled>Use these</button>`};
+ if(r.err)return{res:`<p class="err" style="margin:0">${esc(r.err)} Fill these in under About you and your calories and macros appear here.</p>`,bar:`<div><b>Almost there</b><span style="color:var(--pc)">${esc(r.err)}</span></div><button class="pri" data-act="ctop">Show me</button>`};
  const t={p:r.p,c:r.c,f:r.f};
  return{res:`<div class="kbig">${fmt(r.kcal)} <span style="font-size:20px">kcal a day</span></div><div class="split">${split(t)}</div><p class="note">${pct(t)}</p>
  <div class="mres"><div style="--col:var(--pc)"><b>${r.p} g</b><span>Protein</span></div><div style="--col:var(--cc)"><b>${r.c} g</b><span>Carbs</span></div><div style="--col:var(--fc)"><b>${r.f} g</b><span>Fat</span></div></div>
  <ul class="why">${r.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`,
  bar:`<div><b>${fmt(r.kcal)} kcal</b><span>P ${r.p} · C ${r.c} · F ${r.f} g</span></div><button class="pri" data-act="capply">Use these</button>`};
 }
-function updCalc(){const o=calcResHTML(),a=$('#cres'),b=$('#cbar');if(a)a.innerHTML=o.res;if(b)b.innerHTML=o.bar}
+function markMiss(){const r=calc(SH.c),m=r.miss||[],f=$('#cform');if(!f)return;f.classList.toggle('tried',!!SH.c._tried);['sex','age','height','weight'].forEach(k=>f.classList.toggle('miss-'+k,m.includes(k)))}
+function updCalc(){const o=calcResHTML(),a=$('#cres'),b=$('#cbar');if(a)a.innerHTML=o.res;if(b)b.innerHTML=o.bar;markMiss()}
 function calcForm(){
  const c=SH.c,us=c.units!=='metric';
  const seg=(k,opts,cls='segx')=>`<div class="seg ${cls}">${opts.map(([v,l])=>`<button class="${String(c[k])===String(v)?'on':''}" data-act="cset:${k}:${v}" aria-pressed="${String(c[k])===String(v)}">${l}</button>`).join('')}</div>`;
- const inp=(k,label,unit,ph)=>`<label class="f">${label}<span class="inu"><input data-c="${k}" type="number" inputmode="decimal" min="0" value="${esc(c[k])}" placeholder="${ph||''}">${unit?`<i>${unit}</i>`:''}</span></label>`;
+ const inp=(k,label,unit,ph)=>`<label class="f q-${{ft:'height',inch:'height',cm:'height',lb:'weight',kg:'weight'}[k]||k}">${label}<span class="inu"><input data-c="${k}" type="number" inputmode="decimal" min="0" value="${esc(c[k])}" placeholder="${ph||''}">${unit?`<i>${unit}</i>`:''}</span></label>`;
  const days=k=>seg(k,[0,1,2,3,4,5,6,7].map(n=>[n,n]),'segn');
  const o=calcResHTML();
- return `<div class="form"><p class="note" style="margin:0">A general estimate, not medical advice. If you are pregnant or breastfeeding, have a condition such as kidney disease or diabetes, or have a history of disordered eating, set targets with a doctor or dietitian.</p>
+ return `<div class="form" id="cform"><p class="note" style="margin:0">A general estimate, not medical advice. If you are pregnant or breastfeeding, have a condition such as kidney disease or diabetes, or have a history of disordered eating, set targets with a doctor or dietitian.</p>
  <div class="cq"><h4>About you</h4>${seg('units',[['us','lb, ft'],['metric','kg, cm']])}
- <p class="sub2">Sex, for the calorie formula</p>${seg('sex',[['m','Male'],['f','Female']])}
+ <p class="sub2" id="lsex">Sex, for the calorie formula <span class="req">required</span></p>${seg('sex',[['m','Male'],['f','Female']])}
  <div class="g3">${inp('age','Age','yrs')}${us?inp('ft','Height','ft')+inp('inch','&nbsp;','in'):inp('cm','Height','cm')}</div>
  <div class="g2">${us?inp('lb','Weight','lb'):inp('kg','Weight','kg')}${inp('bf','Body fat (optional)','%','If known')}</div></div>
  <div class="cq"><h4>Your goal</h4>${seg('goal',Object.entries(GOALS),'segl')}
@@ -686,7 +693,7 @@ function renderSheet(){
   <label class="f">Meal<select id="eslot">${slots.map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
   <button class="pri" data-act="saveedit">Save</button><button class="ghost danger" data-act="delitem">Remove from plan</button></div>`;
  }else if(s.kind==='calc'){
-  h=top('Build my targets')+calcForm();
+  h=top('Build my targets')+calcForm();setTimeout(markMiss,0);
  }else if(s.kind==='copyto'){
   const T=today(),src=CLIP,k=kc(tot(src.meals)),sel=s.sel;
   let cal='';for(let i=0;i<7;i++)cal+=`<small>${parse(addDays(T,i)).toLocaleDateString([],{weekday:'narrow'})}</small>`;
@@ -810,12 +817,13 @@ function act(a,arg){
  case'lock':{const d=mut(SEL);d.locked=true;d.lockedAt=Date.now();saveDay(SEL);render();scrollTo(0,0);toast(SEL>today()?`Locked. ${rel(SEL)} is decided.`:'Locked. Check meals off as you eat them.');break}
  case'unlock':openSheet({kind:'unlock',date:SEL});break;
  case'reason':$('#ur').value=arg;break;
+ case'ctop':{$('#shc').scrollTo({top:0,behavior:'smooth'});SH.c._tried=true;markMiss();break}
  case'calc':openSheet({kind:'calc',c:Object.assign(calcDefaults(),S.profile.calc||{})});break;
  case'cset':{const i=arg.indexOf(':'),k=arg.slice(0,i),v=arg.slice(i+1),c=SH.c;
   if(k==='units'&&v!==c.units){if(v==='metric'){if(+c.lb)c.kg=String(r1(c.lb*.45359));const ti=(+c.ft||0)*12+(+c.inch||0);if(ti)c.cm=String(Math.round(ti*2.54))}else{if(+c.kg)c.lb=String(Math.round(c.kg/.45359));if(+c.cm){const ti=Math.round(c.cm/2.54);c.ft=String(Math.floor(ti/12));c.inch=String(ti%12)}}}
   if(k==='goal'&&v!==c.goal)c.pace=v==='gain'?'0.25':'0.5';
   c[k]=v;const st=$('#shc').scrollTop;renderSheet();$('#shc').scrollTop=st;break}
- case'capply':{const r=calc(SH.c);if(r.err)return;S.profile.targets={p:r.p,c:r.c,f:r.f};S.profile.calc=clone(SH.c);
+ case'capply':{const r=calc(SH.c);if(r.err)return;S.profile.targets={p:r.p,c:r.c,f:r.f};S.profile.calc=clone(SH.c);delete S.profile.calc._tried;
   if(SH.c.meals!=='keep'&&MEALSETS[SH.c.meals])S.profile.slots=[...MEALSETS[SH.c.meals]];
   saveProf();closeSheet();render();toast(`Targets set: ${fmt(r.kcal)} kcal`);break}
  case'copyday':{const src=getDay(arg);if(!src.meals.length)return;CLIP={from:arg,meals:clone(src.meals),slots:src.slots?[...src.slots]:null};openSheet({kind:'copyto',sel:new Set(),mode:'replace',lock:false});break}
