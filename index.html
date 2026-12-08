@@ -268,6 +268,8 @@ textarea{min-height:90px;resize:vertical}
 a.pri,a.ghost{text-decoration:none;color:inherit}
 a.pri{color:#fff}
 .pri svg{flex:none}
+#shc .del{border:0;background:none;width:44px;height:44px;font-size:22px;color:var(--mu);cursor:pointer;flex:none}
+.ib0{border:0;background:none;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
 .danger{color:var(--pc);border-color:color-mix(in srgb,var(--pc) 40%,transparent)}
 </style>
 
@@ -340,7 +342,7 @@ const FOODS=[
  ['Almonds','1 oz',6,6,14],['Lean ground beef 93/7','4 oz raw',23,0,8],['Avocado','1/2 fruit',1,9,11],['Whole-wheat tortilla','1 large',5,24,4],
  ['Olive oil','1 tbsp',0,0,14],['Peanut butter','2 tbsp',7,7,16],['Cottage cheese 2%','1 cup',24,10,5],['Rice cakes','2 cakes',2,15,0]
 ].map((a,i)=>({id:'f'+(i+1),name:a[0],serving:a[1],p:a[2],c:a[3],f:a[4]}));
-const defProfile=()=>({targets:{p:180,c:200,f:65},slots:['Breakfast','Lunch','Snack','Dinner','Evening'],foods:clone(FOODS),strict:true,tol:5});
+const defProfile=()=>({targets:{p:180,c:200,f:65},slots:['Breakfast','Lunch','Snack','Dinner','Evening'],foods:clone(FOODS),recipes:[],strict:true,tol:5});
 const BLANK={meals:[],off:[],locked:false,lockedAt:null,unlocks:[],slots:null};
 const norm=x=>({date:x.date,meals:x.meals||[],off:x.off||[],locked:!!x.locked,lockedAt:x.lockedAt||null,unlocks:x.unlocks||[],slots:Array.isArray(x.slots)&&x.slots.length?x.slots:null});
 const PRESETS=[['2 meals',['Meal 1','Meal 2']],['3 meals',['Breakfast','Lunch','Dinner']],['3 meals + 2 snacks',['Breakfast','Snack 1','Lunch','Snack 2','Dinner']],['4 meals',['Meal 1','Meal 2','Meal 3','Meal 4']],['5 meals',['Meal 1','Meal 2','Meal 3','Meal 4','Meal 5']],['6 meals',['Meal 1','Meal 2','Meal 3','Meal 4','Meal 5','Meal 6']]];
@@ -371,6 +373,22 @@ function makeSample(){
   if(i>0&&rnd()<.12)x.unlocks.push({at:t0+11*36e5,reason:reasons[Math.floor(rnd()*reasons.length)]});
   days[d]=x;
  }
+ const chili={id:'rsample',name:'Turkey chili (batch)',servings:8,cooked:2400,ing:[
+  {id:uid(),src:'custom',name:'Ground turkey 93% lean',label:'2 lb raw',p:168,c:0,f:72,a:0},
+  {id:uid(),src:'custom',name:'Kidney beans, canned, drained',label:'2 cans',p:39,c:111,f:2,a:0},
+  {id:uid(),src:'custom',name:'Diced tomatoes, canned',label:'2 cans (28 oz)',p:7,c:32,f:1,a:0},
+  {id:uid(),src:'custom',name:'Yellow onion',label:'1 large',p:2,c:15,f:0,a:0},
+  {id:uid(),src:'custom',name:'Olive oil',label:'1 tbsp',p:0,c:0,f:14,a:0},
+  {id:uid(),src:'custom',name:'Chili powder and spices',label:'3 tbsp',p:2,c:6,f:2,a:0}]};
+ const mapo={id:'rsample2',name:'Mapo tofu (big batch)',servings:'',cooked:3450,pot:850,ing:[
+  {id:uid(),src:'custom',name:'Firm tofu',label:'1.2 kg',p:204,c:36,f:108,a:0},
+  {id:uid(),src:'custom',name:'Ground pork 85% lean',label:'1 lb raw',p:84,c:0,f:68,a:0},
+  {id:uid(),src:'custom',name:'Doubanjiang (chili bean paste)',label:'4 tbsp',p:3,c:8,f:6,a:0},
+  {id:uid(),src:'custom',name:'Chicken stock',label:'2 cups',p:6,c:2,f:1,a:0},
+  {id:uid(),src:'custom',name:'Cornstarch',label:'2 tbsp',p:0,c:14,f:0,a:0},
+  {id:uid(),src:'custom',name:'Neutral oil',label:'2 tbsp',p:0,c:0,f:28,a:0},
+  {id:uid(),src:'custom',name:'Garlic, ginger, scallions, Sichuan pepper',label:'to taste',p:2,c:8,f:0,a:0}]};
+ prof.recipes=[chili,mapo];prof.foods.push(recFood(chili),recFood(mapo));
  return {profile:prof,days};
 }
 
@@ -438,6 +456,7 @@ async function loadDB(){
  dbUI();
 }
 function dbUI(){
+ if(SH&&SH.kind==='recipe'&&SH.mode==='pick'&&$('#rfl'))$('#rfl').innerHTML=results(SH.query||'','ing');
  if(SH&&SH.kind==='pick'&&SH.tab==='lib'&&!SH.u&&$('#sfl'))$('#sfl').innerHTML=results(SH.query||'','pick');
  if(VIEW==='foods'&&!SH&&$('#fl'))$('#fl').innerHTML=results(($('#fq')||{}).value||'','manage');
 }
@@ -463,15 +482,63 @@ function searchDB(q,lim,retry){
 const per=(f,g)=>({p:f[4]*g/100,c:f[5]*g/100,f:f[6]*g/100,a:f[7]*g/100});
 const uPortions=f=>[...f[8],['100 g',100],['1 oz',28.35],['grams',1]];
 const plab=p=>p[1]===1?'grams':/\bg\b|\boz\b/.test(p[0])&&p[0].length<8?p[0]:`${p[0]} (${fmt(p[1])} g)`;
+/* ---------- recipes ---------- */
+const recTot=r=>r.ing.reduce((t,l)=>({p:t.p+(+l.p||0),c:t.c+(+l.c||0),f:t.f+(+l.f||0),a:t.a+(+l.a||0)}),{p:0,c:0,f:0,a:0});
+const recNet=r=>Math.max(0,(+r.cooked||0)-(+r.pot||0));
+function recBasis(r){const sv=+r.servings>0?+r.servings:0,net=recNet(r);
+ if(sv)return{n:sv,gPer:net?net/sv:null,label:net?`1 serving (${fmt(net/sv)} g)`:`1 serving (makes ${r1(sv)})`,unit:'serving'};
+ if(net)return{n:net/100,gPer:100,label:`100 g (batch ${fmt(net)} g)`,unit:'100 g'};
+ return{n:1,gPer:null,label:'whole recipe',unit:'recipe'}}
+const recPer=(r,t)=>{const n=recBasis(r).n;return{p:t.p/n,c:t.c/n,f:t.f/n,a:t.a/n}};
+function recFood(r,old){const t=recTot(r),ps=recPer(r,t),b=recBasis(r);
+ return Object.assign(old||{id:uid()},{recipeId:r.id,name:r.name,serving:b.label,p:r1(ps.p),c:r1(ps.c),f:r1(ps.f),a:r1(ps.a),gPer:b.gPer})}
+function ingCalc(g){
+ if(g.src==='u'){const p=g.por[g.pi],grams=p[1]*g.q,m={p:g.per100.p*grams/100,c:g.per100.c*grams/100,f:g.per100.f*grams/100,a:g.per100.a*grams/100};
+  return{m,grams,label:p[1]===1?`${r1(g.q)} g`:(g.q===1?plab(p):`${r1(g.q)} × ${plab(p)}`)}}
+ const m={p:g.per.p*g.q,c:g.per.c*g.q,f:g.per.f*g.q,a:(g.per.a||0)*g.q};return{m,label:g.q===1?g.serving:`${r1(g.q)} × ${g.serving}`};
+}
+function recTotHTML(){const r=SH.r,t=recTot(r),ps=recPer(r,t),b=recBasis(r),net=recNet(r);
+ const bad=(+r.pot>0&&+r.cooked>0&&+r.pot>=+r.cooked);
+ return `<div class="mres" style="margin-top:4px"><div style="--col:var(--ink)"><b>${fmt(kc(t))}</b><span>kcal, whole batch</span></div><div style="--col:var(--red)"><b>${b.unit==='recipe'?'–':fmt(kc(ps))}</b><span>kcal per ${b.unit==='serving'?'serving':b.unit}${b.unit==='serving'&&b.gPer?` (${fmt(b.gPer)} g)`:''}</span></div><div style="--col:var(--fc)"><b>${net?fmt(net)+' g':'–'}</b><span>finished food</span></div></div>
+ <p class="note" style="margin-top:8px">${bad?'<span style="color:var(--pc)">The pot weighs as much as the total. Check both weights.</span>':b.unit==='recipe'?'Add servings or the finished weight so Lokcal can size a portion.':`Per ${b.unit}: ${macLine(ps)}`}</p>`}
+function recipeSheet(){
+ const s=SH,r=s.r;
+ if(s.mode==='pick'){
+  return `<div class="shh"><h3>Add an ingredient</h3><button class="x" data-act="rback" aria-label="Back to recipe">←</button></div>
+  <div class="tabs"><button class="${s.itab!=='custom'?'on':''}" data-act="ritab:lib">Search</button><button class="${s.itab==='custom'?'on':''}" data-act="ritab:custom">Custom ingredient</button></div>
+  ${s.itab==='custom'?ingCustomForm(s.cust||{}):`<input id="rsq" type="search" placeholder="Search foods, like olive oil" aria-label="Search ingredients" value="${esc(s.query||'')}" autocomplete="off"><div class="flist" id="rfl">${results(s.query||'','ing')}</div><p class="note" style="margin-top:8px">Not listed? Use Custom ingredient and enter the label's numbers.</p>`}`;
+ }
+ if(s.mode==='amt'){const g=s.ing,c=ingCalc(g);
+  return `<div class="shh"><h3>${s.editId?'Change amount':'How much?'}</h3><button class="x" data-act="rback" aria-label="Back">←</button></div><div class="conf"><b>${esc(g.name)}</b>
+  ${g.src==='u'?`<div class="g2"><label class="f">Portion<select id="rpor">${g.por.map((x,j)=>`<option value="${j}" ${j===g.pi?'selected':''}>${esc(plab(x))}</option>`).join('')}</select></label><label class="f">${g.por[g.pi][1]===1?'Grams':'How many'}<input id="rq" type="number" inputmode="decimal" min="0" step="any" value="${g.q}"></label></div>`
+  :`<span class="mu">${esc(g.serving)} per serving</span><label class="f">Servings<input id="rq" type="number" inputmode="decimal" min="0" step="any" value="${g.q}"></label>`}
+  <span id="rmac">${c.grams?fmt(c.grams)+' g · ':''}<b>${kc(c.m)} kcal</b> · ${macLine(c.m)}</span>
+  <button class="pri" data-act="riadd">${s.editId?'Update ingredient':'Add to recipe'}</button></div>`;
+ }
+ const rows=r.ing.map(l=>`<div class="it"><button class="itx ib0" data-act="riedit:${l.id}" aria-label="Change ${esc(l.name)}"><b>${esc(l.name)}</b><span>${esc(l.label||'')} · ${macLine(l)}</span></button><span class="kc">${fmt(kc(l))} kcal</span><button class="del" data-act="ridel:${l.id}" aria-label="Remove ${esc(l.name)}">×</button></div>`).join('');
+ return `<div class="shh"><h3>${s.isNew?'New recipe':'Edit recipe'}</h3><button class="x" data-act="close" aria-label="Close">×</button></div><div class="form">
+ <label class="f">Recipe name<input id="rn" value="${esc(r.name)}" maxlength="60" placeholder="Turkey chili"></label>
+ <p class="grp" style="margin:4px 0 0">Batch size</p>
+ <div class="g3"><label class="f">Servings<input id="rs" type="number" inputmode="decimal" min="0" step="any" value="${esc(r.servings||'')}" placeholder="Optional"></label><label class="f">Finished (g)<input id="rw" type="number" inputmode="decimal" min="0" step="any" value="${esc(r.cooked||'')}" placeholder="Weight"></label><label class="f">Pot (g)<input id="rpw" type="number" inputmode="decimal" min="0" step="any" value="${esc(r.pot||'')}" placeholder="If weighed in it"></label></div>
+ <p class="note" style="margin-top:-4px">Batch cooking? Weigh the finished food, or weigh it in the pot and enter the empty pot's weight. Then you can log exactly how many grams you scoop. Servings are optional once it's weighed.</p>
+ <p class="grp" style="margin:4px 0 0">Ingredients (${r.ing.length})</p><div class="flist" style="max-height:none;margin-top:0">${rows||'<p class="empty">No ingredients yet.</p>'}</div>
+ <div class="addrow"><button class="add" data-act="riadd0">+ Add ingredient</button>${r.ing.length?`<span class="chips" style="align-items:center"><span class="note" style="margin:0">Scale</span><button data-act="rscale:0.5">×½</button><button data-act="rscale:2">×2</button><button data-act="rscale:3">×3</button></span>`:''}</div>
+ <div id="rtot">${recTotHTML()}</div><p class="err" id="rerr"></p>
+ <button class="pri" data-act="rsave">Save recipe</button>${s.isNew?'':'<button class="ghost danger" data-act="rdel">Delete recipe</button>'}</div>`;
+}
+const ingCustomForm=c=>`<div class="form"><label class="f">Ingredient<input id="iname" value="${esc(c.name||'')}" placeholder="Homemade broth"></label><label class="f">Amount used<input id="ilabel" value="${esc(c.label||'')}" placeholder="2 cups"></label>
+ <p class="note" style="margin:0">Enter the macros for the whole amount you used.</p>
+ <div class="g3"><label class="f">Protein g<input id="ip" type="number" inputmode="decimal" min="0" value="${c.p??''}"></label><label class="f">Carbs g<input id="ic" type="number" inputmode="decimal" min="0" value="${c.c??''}"></label><label class="f">Fat g<input id="if" type="number" inputmode="decimal" min="0" value="${c.f??''}"></label></div>
+ ${SH.editId?'':'<label class="tog">Also save to My foods<input id="isave" type="checkbox"></label>'}<p class="err" id="ierr"></p><button class="pri" data-act="ricust">${SH.editId?'Update ingredient':'Add to recipe'}</button></div>`;
 function results(q,mode){
- const ql=q.trim().toLowerCase(),myAct=mode==='pick'?'pick':'food';
- const mine=S.profile.foods.filter(f=>!ql||f.name.toLowerCase().includes(ql)).sort((a,b)=>a.name.localeCompare(b.name));
- let h=mine.length?'<p class="grp">My foods</p>'+mine.slice(0,ql?8:999).map(f=>`<button class="fo" data-act="${myAct}:${f.id}"><span><b>${esc(f.name)}</b><span>${esc(f.serving)} · ${macLine(f)}</span></span><span class="kc">${kc(f)} kcal</span></button>`).join(''):'';
+ const ql=q.trim().toLowerCase(),myAct=mode==='pick'?'pick':mode==='ing'?'rim':'food';
+ const mine=S.profile.foods.filter(f=>(!ql||f.name.toLowerCase().includes(ql))&&!(mode==='ing'&&SH&&SH.r&&f.recipeId===SH.r.id)).sort((a,b)=>a.name.localeCompare(b.name));
+ let h=mine.length?'<p class="grp">My foods</p>'+mine.slice(0,ql?8:999).map(f=>`<button class="fo" data-act="${myAct}:${f.id}"><span><b>${esc(f.name)}</b><span>${f.recipeId?'Recipe · ':''}${esc(f.serving)} · ${macLine(f)}</span></span><span class="kc">${kc(f)} kcal</span></button>`).join(''):'';
  if(!ql)return h+`<p class="note" style="margin-top:12px">${DB.state==='ready'?`Type to search ${fmt(DB.L.length)} USDA foods too.`:dbStatus()}</p>`;
  if(DB.state!=='ready')return h+`<p class="note" style="margin-top:12px">${dbStatus()}</p>`;
  const {ids,alt}=searchDB(q,40);
  h+=`<p class="grp">USDA foods${ids.length?alt?` matching “${esc(alt.trim())}”`:'':': no matches'}</p>`+ids.map(i=>{const f=DB.L[i],p=f[8][0]||['100 g',100],m=per(f,p[1]);
-  return `<button class="fo" data-act="${mode==='pick'?'upick':'usave'}:${i}"><span><b>${esc(f[0])}</b><span>${esc(plab(p))} · ${macLine(m)}</span></span><span class="kc">${kc(m)} kcal</span></button>`}).join('');
+  return `<button class="fo" data-act="${mode==='pick'?'upick':mode==='ing'?'riu':'usave'}:${i}"><span><b>${esc(f[0])}</b><span>${esc(plab(p))} · ${macLine(m)}</span></span><span class="kc">${kc(m)} kcal</span></button>`}).join('');
  if(!ids.length)h+='<p class="empty">Try fewer or simpler words, like "chicken breast" or "oats". Or add it under Custom.</p>';
  return h;
 }
@@ -678,7 +745,8 @@ function viewDay(){
  return `<div class="wrap two"><div class="left">${left}</div><div class="right">${right}</div></div>`;
 }
 function viewFoods(){
- return `<div class="wrap"><section class="card"><h2>${S.profile.foods.length} foods you plan with</h2><p class="lede">Search also covers about 12,600 foods from USDA FoodData Central. Tap a USDA result to keep it here with the portion you use. Starter foods use typical label values; edit them to match what you buy.</p>
+ const RS=S.profile.recipes||[];
+ return `<div class="wrap"><section class="card"><h2>Recipes</h2><p class="lede">Build a dish from its ingredients. Each recipe is saved to My foods as one serving, so you can plan it like any other food.</p><div class="row"><button class="pri" style="flex:0 1 12em" data-act="recipe:new">+ New recipe</button></div>${RS.length?`<div class="flist" style="max-height:none">${RS.map(r=>{const ps=recPer(r,recTot(r));return `<button class="fo" data-act="recipe:${r.id}"><span><b>${esc(r.name)}</b><span>${(b=>b.unit==='serving'?`${r1(+r.servings)} serving${+r.servings===1?'':'s'}`:recNet(r)?`${fmt(recNet(r))} g batch`:'')(recBasis(r))} · ${r.ing.length} ingredient${r.ing.length===1?'':'s'} · per ${recBasis(r).unit} ${macLine(ps)}</span></span><span class="kc">${kc(ps)} kcal</span></button>`}).join('')}</div>`:''}</section><section class="card"><h2>${S.profile.foods.length} foods you plan with</h2><p class="lede">Search also covers about 12,600 foods from USDA FoodData Central. Tap a USDA result to keep it here with the portion you use. Starter foods use typical label values; edit them to match what you buy.</p>
  <div class="row"><input id="fq" type="search" placeholder="Search foods" aria-label="Search foods" autocomplete="off"><button class="pri" style="flex:0 1 10em" data-act="food:new">+ New food</button><button class="ghost" style="flex:0 1 11em" data-act="fdesc">${ic.spark}Describe a food</button></div>
  <div class="flist" id="fl" style="max-height:none">${results('','manage')}</div></section></div>`;
 }
@@ -727,7 +795,7 @@ function renderSheet(){
   h=top(s.save?'Save to My foods':s.off?'Log off plan':`Add to ${s.slot}`)+(s.save&&s.u?'':`<div class="tabs">${tabs.map(k=>`<button data-act="tab:${k}" class="${s.tab===k?'on':''}">${{lib:'Search',custom:'Custom',ai:'Describe it'}[k]}</button>`).join('')}</div>`);
   if(s.tab==='lib'&&s.u&&DB.state==='ready')h+=uConf();
   else if(s.tab==='lib'){
-   if(s.pick){const f=s.pick,m={p:f.p*s.q,c:f.c*s.q,f:f.f*s.q,a:(f.a||0)*s.q};h+=`<div class="conf"><b>${esc(f.name)}</b><span class="mu">${esc(f.serving)} per serving</span><div class="step"><button data-act="q:-0.25" aria-label="Less">−</button><output>${s.q} serv</output><button data-act="q:0.25" aria-label="More">+</button></div><span>${kc(m)} kcal · ${macLine(m)}</span><button class="pri" data-act="addpick">${s.off?'Log it':'Add to '+esc(s.slot.toLowerCase())}</button></div>`}
+   if(s.pick){const f=s.pick,m={p:f.p*s.q,c:f.c*s.q,f:f.f*s.q,a:(f.a||0)*s.q};h+=`<div class="conf"><b>${esc(f.name)}</b><span class="mu">${esc(f.serving)} per serving</span><div class="step"><button data-act="q:-0.25" aria-label="Less">−</button><output>${s.q} serv</output><button data-act="q:0.25" aria-label="More">+</button></div>${f.gPer?`<label class="f">Or weigh your portion<span class="inu"><input id="pgr" type="number" inputmode="decimal" min="0" step="any" placeholder="${fmt(f.gPer)} g is one serving"><i>g</i></span></label>`:''}<span id="pmac">${kc(m)} kcal · ${macLine(m)}</span><button class="pri" data-act="addpick">${s.off?'Log it':'Add to '+esc(s.slot.toLowerCase())}</button></div>`}
    h+=`<input id="q" type="search" placeholder="Search foods, like chicken breast" aria-label="Search foods" value="${esc(s.query||'')}" autocomplete="off"><div class="flist" id="sfl">${results(s.query||'','pick')}</div><p class="note" style="margin-top:8px">USDA data: FoodData Central, public domain.</p>`;
   }else if(s.tab==='custom'){
    const e=s.est||{};
@@ -749,6 +817,8 @@ function renderSheet(){
   h=top(m.name)+`<div class="form"><span class="mu">${esc(m.serving)} per serving</span><div class="step"><button data-act="q:-0.25" aria-label="Less">−</button><output>${s.q} serv</output><button data-act="q:0.25" aria-label="More">+</button></div><span>${kc(sm)} kcal · ${macLine(sm)}</span>
   <label class="f">Meal<select id="eslot">${slots.map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
   <button class="pri" data-act="saveedit">Save</button><button class="ghost danger" data-act="delitem">Remove from plan</button></div>`;
+ }else if(s.kind==='recipe'){
+  h=recipeSheet();
  }else if(s.kind==='calc'){
   h=top('Build my targets')+calcForm();setTimeout(markMiss,0);
  }else if(s.kind==='copyto'){
@@ -845,9 +915,9 @@ function act(a,arg){
  case'fdesc':openSheet({kind:'pick',save:true,tab:'ai',q:1});break;
  case'offadd':openSheet({kind:'pick',date:SEL,slot:'',off:true,tab:'lib',q:1});break;
  case'tab':SH.tab=arg;renderSheet();break;
- case'pick':SH.pick=S.profile.foods.find(f=>f.id===arg);SH.q=1;renderSheet();$('#shc').scrollTop=0;break;
+ case'pick':SH.pick=S.profile.foods.find(f=>f.id===arg);SH.q=1;SH.pg=0;renderSheet();$('#shc').scrollTop=0;break;
  case'q':SH.q=Math.min(20,Math.max(.25,Math.round((SH.q+parseFloat(arg))*4)/4));renderSheet();break;
- case'addpick':addItem(SH.pick,SH.q);break;
+ case'addpick':{const f=SH.pick;if(f.gPer&&SH.pg>0){const k=SH.pg/f.gPer;addItem({name:f.name,serving:`${fmt(SH.pg)} g`,p:r1(f.p*k),c:r1(f.c*k),f:r1(f.f*k),a:r1((f.a||0)*k)},1)}else addItem(f,SH.q);break}
  case'upick':SH.u={i:+arg,pi:0,q:1,keep:true};renderSheet();$('#shc').scrollTop=0;break;
  case'usave':openSheet({kind:'pick',save:true,tab:'lib',u:{i:+arg,pi:0,q:1}});break;
  case'uback':if(SH.save)closeSheet();else{SH.u=null;renderSheet()}break;
@@ -918,7 +988,44 @@ function act(a,arg){
  case'dounlock':{const r=$('#ur').value.trim();if(r.length<3){$('#uerr').textContent='Write a short reason. It stays on this day.';return}
   const d=mut(SH.date);d.locked=false;d.unlocks.push({at:Date.now(),reason:r.slice(0,140)});saveDay(SH.date);closeSheet();render();toast(HOL()?'Unwrapped. Wrap it again when you are done.':'Unlocked. Lock it again when you are done.');break}
  case'copy':{const src=S.days[arg];if(!src)return;const d=mut(SEL);if(src.slots&&!d.meals.length)d.slots=[...src.slots];d.meals=d.meals.concat(src.meals.map(m=>({...m,id:uid(),done:false,doneAt:null})));saveDay(SEL);render();toast(`Copied ${src.meals.length} items`);break}
- case'food':openSheet({kind:'food',id:arg});break;
+ case'food':{const fo=S.profile.foods.find(x=>x.id===arg);if(fo&&fo.recipeId&&(S.profile.recipes||[]).some(r=>r.id===fo.recipeId)){act('recipe',fo.recipeId);return}openSheet({kind:'food',id:arg});break}
+ case'recipe':{const ex=(S.profile.recipes||[]).find(r=>r.id===arg);openSheet({kind:'recipe',isNew:!ex,r:ex?clone(ex):{id:uid(),name:'',servings:'',cooked:'',pot:'',ing:[]},mode:'list'});break}
+ case'riadd0':SH.mode='pick';SH.itab='lib';SH.query='';SH.editId=null;SH.cust=null;renderSheet();$('#shc').scrollTop=0;break;
+ case'ritab':SH.itab=arg;renderSheet();break;
+ case'rback':SH.mode=SH.mode==='amt'&&!SH.editId?'pick':'list';SH.editId=SH.mode==='list'?null:SH.editId;renderSheet();$('#shc').scrollTop=0;break;
+ case'riu':{const f=DB.L[+arg];SH.ing={src:'u',name:f[0],per100:{p:f[4],c:f[5],f:f[6],a:f[7]},por:uPortions(f),pi:0,q:1};SH.mode='amt';renderSheet();$('#shc').scrollTop=0;break}
+ case'rim':{const f=S.profile.foods.find(x=>x.id===arg);if(!f)return;SH.ing={src:'my',name:f.name,serving:f.serving,per:{p:f.p,c:f.c,f:f.f,a:f.a||0},q:1};SH.mode='amt';renderSheet();$('#shc').scrollTop=0;break}
+ case'riadd':{const g=SH.ing;if(!(g.q>0)){toast('Enter an amount');return}const c=ingCalc(g);
+  const line={id:SH.editId||uid(),src:g.src,name:g.name,label:c.label,p:r1(c.m.p),c:r1(c.m.c),f:r1(c.m.f),a:r1(c.m.a)};
+  if(g.src==='u')Object.assign(line,{per100:g.per100,por:g.por,pi:g.pi,q:g.q});else Object.assign(line,{per:g.per,serving:g.serving,q:g.q});
+  const i=SH.r.ing.findIndex(l=>l.id===line.id);if(i>=0)SH.r.ing[i]=line;else SH.r.ing.push(line);
+  SH.mode='list';SH.editId=null;renderSheet();break}
+ case'ricust':{const v=id=>$(id).value.trim(),n=id=>{const x=parseFloat($(id).value);return isFinite(x)&&x>=0?r1(x):NaN};
+  const line={id:SH.editId||uid(),src:'custom',name:v('#iname').slice(0,60),label:v('#ilabel').slice(0,40),p:n('#ip'),c:n('#ic'),f:n('#if'),a:0};
+  if(!line.name){$('#ierr').textContent='Name the ingredient.';return}
+  if([line.p,line.c,line.f].some(isNaN)){$('#ierr').textContent='Enter protein, carbs and fat in grams (0 is fine).';return}
+  if($('#isave')&&$('#isave').checked)S.profile.foods.push({id:uid(),name:line.name,serving:line.label||'1 serving',p:line.p,c:line.c,f:line.f});
+  const i=SH.r.ing.findIndex(l=>l.id===line.id);if(i>=0)SH.r.ing[i]=line;else SH.r.ing.push(line);
+  SH.mode='list';SH.editId=null;renderSheet();break}
+ case'riedit':{const l=SH.r.ing.find(x=>x.id===arg);if(!l)return;SH.editId=l.id;
+  if(l.src==='u'&&l.por)SH.ing={src:'u',name:l.name,per100:l.per100,por:l.por,pi:l.pi||0,q:l.q||1},SH.mode='amt';
+  else if(l.src==='my'&&l.per)SH.ing={src:'my',name:l.name,serving:l.serving,per:l.per,q:l.q||1},SH.mode='amt';
+  else{SH.cust={name:l.name,label:l.label,p:l.p,c:l.c,f:l.f};SH.mode='pick';SH.itab='custom'}
+  renderSheet();$('#shc').scrollTop=0;break}
+ case'rscale':{const k=+arg;SH.r.ing=SH.r.ing.map(l=>{const n={...l};
+  if(l.src==='custom'){n.k=r1((l.k||1)*k);n.base=l.base||l.label||'';n.p=r1(l.p*k);n.c=r1(l.c*k);n.f=r1(l.f*k);n.a=r1((l.a||0)*k);n.label=n.k===1?n.base:`${n.k===.5?'½':n.k}× ${n.base}`.trim()}
+  else{n.q=r1(l.q*k)||.1;const c=ingCalc(n);n.label=c.label;n.p=r1(c.m.p);n.c=r1(c.m.c);n.f=r1(c.m.f);n.a=r1(c.m.a)}return n});
+  if(+SH.r.servings)SH.r.servings=r1(SH.r.servings*k);if(+SH.r.cooked)SH.r.cooked=Math.round(SH.r.cooked*k);
+  const st=$('#shc').scrollTop;renderSheet();$('#shc').scrollTop=st;toast(k===.5?'Halved every ingredient':`Scaled every ingredient ×${k}`);break}
+ case'ridel':SH.r.ing=SH.r.ing.filter(l=>l.id!==arg);renderSheet();break;
+ case'rsave':{const r=SH.r;r.name=r.name.trim();const err=t=>{$('#rerr').textContent=t};
+  if(!r.name)return err('Give the recipe a name.');if(+r.pot>0&&+r.cooked>0&&+r.pot>=+r.cooked)return err('The pot weight should be less than the finished weight.');if(!(+r.servings>0)&&!(recNet(r)>0))return err('Enter the servings it makes, or the finished weight.');if(!r.ing.length)return err('Add at least one ingredient.');
+  r.servings=+r.servings>0?r1(+r.servings):'';r.cooked=+r.cooked>0?Math.round(+r.cooked):'';r.pot=+r.pot>0&&r.cooked?Math.round(+r.pot):'';
+  const R=S.profile.recipes||(S.profile.recipes=[]),i=R.findIndex(x=>x.id===r.id);if(i>=0)R[i]=clone(r);else R.push(clone(r));
+  const fo=S.profile.foods.find(x=>x.recipeId===r.id);if(fo)recFood(r,fo);else S.profile.foods.push(recFood(r));
+  saveProf();closeSheet();render();toast('Recipe saved. It is in My foods.');break}
+ case'rdel':openSheet({kind:'confirm',title:'Delete this recipe?',msg:'It will be removed from My foods too. Days you already planned keep their numbers.',ok:'Delete recipe',act:'rdel2',rid:SH.r.id});break;
+ case'rdel2':{const id=SH.rid;S.profile.recipes=(S.profile.recipes||[]).filter(r=>r.id!==id);S.profile.foods=S.profile.foods.filter(f=>f.recipeId!==id);saveProf();closeSheet();render();toast('Recipe deleted');break}
  case'savefood':{const f=readFood();if(!f)return;if(SH.id==='new')S.profile.foods.push({id:uid(),...f});else Object.assign(S.profile.foods.find(o=>o.id===SH.id),f);saveProf();closeSheet();render();break}
  case'delfood':S.profile.foods=S.profile.foods.filter(o=>o.id!==SH.id);saveProf();closeSheet();render();break;
  case'suggest':{const bw=parseFloat($('#bw').value),m=+$('#goal').value;if(!(bw>=80&&bw<=500)){toast('Enter bodyweight in pounds');return}
@@ -943,6 +1050,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SH)closeSheet()});
 document.addEventListener('input',e=>{
  const id=e.target.id;
  if(e.target.dataset&&e.target.dataset.c&&SH&&SH.c&&e.target.type!=='checkbox'){SH.c[e.target.dataset.c]=e.target.value;updCalc()}
+ if(SH&&SH.kind==='recipe'){
+  if(id==='rn')SH.r.name=e.target.value;
+  if(id==='rs'||id==='rw'||id==='rpw'){SH.r[{rs:'servings',rw:'cooked',rpw:'pot'}[id]]=e.target.value;const t=$('#rtot');if(t)t.innerHTML=recTotHTML()}
+  if(id==='rsq'){SH.query=e.target.value;$('#rfl').innerHTML=results(SH.query,'ing')}
+  if(id==='rq'&&SH.ing){SH.ing.q=Math.max(0,parseFloat(e.target.value)||0);const c=ingCalc(SH.ing);$('#rmac').innerHTML=`${c.grams?fmt(c.grams)+' g · ':''}<b>${kc(c.m)} kcal</b> · ${macLine(c.m)}`}
+ }
+ if(id==='pgr'&&SH&&SH.pick){SH.pg=Math.max(0,parseFloat(e.target.value)||0);const f=SH.pick,k=SH.pg>0?SH.pg/f.gPer:SH.q,m={p:f.p*k,c:f.c*k,f:f.f*k,a:(f.a||0)*k};$('#pmac').innerHTML=`${SH.pg>0?fmt(SH.pg)+' g · ':''}${kc(m)} kcal · ${macLine(m)}`}
  if(id==='ai'&&SH)SH.aiText=e.target.value;
  if(id==='q'&&SH){SH.query=e.target.value;$('#sfl').innerHTML=results(SH.query,'pick')}
  if(id==='fq')$('#fl').innerHTML=results(e.target.value,'manage');
@@ -957,6 +1071,7 @@ document.addEventListener('change',e=>{
   PENDING=b;const n=Object.keys(b.days).length;openSheet({kind:'confirm',title:'Restore this backup?',msg:`It has ${n} day${n===1?'':'s'} and ${(b.profile.foods||[]).length} foods${b.at?`, saved ${new Date(b.at).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})}`:''}. It replaces everything on this phone now.`,ok:'Restore backup',act:'doimport'})});return}
  if(['tp','tc','tf'].includes(id)){P.targets={p:Math.max(0,Math.round(+$('#tp').value||0)),c:Math.max(0,Math.round(+$('#tc').value||0)),f:Math.max(0,Math.round(+$('#tf').value||0))};saveProf()}
  else if(id==='eslot'&&SH)SH.slot=e.target.value;
+ else if(id==='rpor'&&SH&&SH.ing){SH.ing.pi=+e.target.value;SH.ing.q=SH.ing.por[SH.ing.pi][1]===1?100:1;renderSheet()}
  else if(id==='clock'&&SH)SH.lock=e.target.checked;
  else if(e.target.dataset&&e.target.dataset.c==='preg'&&SH&&SH.c){SH.c.preg=e.target.checked;updCalc()}
  else if(id==='upor'&&SH&&SH.u){SH.u.pi=+e.target.value;SH.u.q=uPortions(DB.L[SH.u.i])[SH.u.pi][1]===1?100:1;renderSheet()}
