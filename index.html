@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </head>
 <body>
 <style>
-.top{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,4vw) 16px}
+.top{background:var(--hdr,var(--red));color:#fff;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,4vw) 16px}
 .top>*{max-width:1100px;margin-inline:auto}
 :root.hol{--red:light-dark(#b3122e,#c42a3f);--pc:light-dark(#b3122e,#ff6b7d);--fc:light-dark(#1e6b45,#5fbf8a);--cc:light-dark(#b8860b,#f2c14e);--gold:#e5b53a;--pine:light-dark(#0f4d32,#0b3423)}
 .hol .top{background:var(--pine);position:relative;overflow:hidden}
@@ -68,9 +68,57 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .gift.open .lid{transform:translate(6px,-12px) rotate(16deg)}
 .gift .spk{opacity:0}.gift.open .spk{opacity:1}
 .gift.drop .lid{animation:lid .7s cubic-bezier(.3,1.5,.5,1) both}
+.art{width:112px;height:104px;flex:none;overflow:visible}
+.art.drop{animation:pop .6s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes pop{from{transform:scale(.55);opacity:0}}
+.board{width:112px;flex:none;background:#14161a;color:#fff;border-radius:10px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:4px;text-align:center;box-shadow:inset 0 0 0 3px #2b2f36}
+.board span{font-size:11px;font-weight:700;letter-spacing:.06em;color:#aab}
+.board b{display:block;font-size:30px;line-height:1.05;color:#ffb020;font-variant-numeric:tabular-nums}
+.board em{grid-column:1/-1;font-style:normal;font-weight:800;font-size:13px;background:var(--red);border-radius:6px;padding:3px 0}
+.pix{width:112px;flex:none;display:grid;gap:8px;justify-items:center;font-family:Silkscreen,monospace}
+.pix .bar{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:100%}
+.pix .bar i{aspect-ratio:1;background:var(--ln)}
+.pix .bar i.on{background:var(--cc);box-shadow:inset -2px -2px 0 rgb(0 0 0/.25)}
+.pix b{font-size:13px;color:var(--red);text-align:center;line-height:1.3}
+/* ---- theme palettes ---- */
+:root.th-prep{--hdr:light-dark(#38444f,#2a333b);--red:light-dark(#18864f,#22a565);--card:light-dark(#f3f5f6,#1a1e21);--bg:light-dark(#fff,#111416)}
+:root.th-garden{--hdr:light-dark(#4b6a3a,#34492a);--red:light-dark(#c25479,#d86d92);--bg:light-dark(#fbfbf6,#131611);--card:light-dark(#f0f1e6,#1c2019);--ln:light-dark(#e3e5d6,#2a3025)}
+:root.th-mountain{--hdr:light-dark(#2e3d4d,#1f2a35);--red:light-dark(#d95a14,#f07a32);--card:light-dark(#f1f4f7,#192029);--bg:light-dark(#fff,#10151b)}
+:root.th-camp{--hdr:#121417;--red:light-dark(#1f56d6,#4c7cf0);--card:light-dark(#f2f4f7,#191c22);--bg:light-dark(#fff,#0f1115)}
+:root.th-mission{--hdr:#0b1530;--red:light-dark(#d9600c,#ff8a3d);--card:light-dark(#f2f4fa,#141b30);--bg:light-dark(#fff,#0a0f1f)}
+:root.th-notebook{--hdr:light-dark(#24386e,#1b2a54);--red:light-dark(#2456c7,#6b93ee);--bg:light-dark(#fffdf5,#16150f);--card:light-dark(#fbf6e4,#201e16);--ln:light-dark(#ece3c6,#2e2b20)}
+:root.th-bento{--hdr:light-dark(#1f1d1c,#151413);--red:light-dark(#2f4f86,#6f8fd0);--bg:light-dark(#fff,#121110);--card:light-dark(#f5f1ea,#1c1a18)}
+:root.th-arcade{color-scheme:dark;--bg:#0b0b16;--ink:#ecebff;--mu:#a9a7d6;--ln:#2a2950;--card:#15142c;--red:#ff2e88;--hdr:#120a2e;--pc:#ff5577;--cc:#ffd23f;--fc:#3dff9a}
+:root[class*="th-"] .top{position:relative;overflow:hidden}
+:root[class*="th-"] .top>#topc{position:relative;z-index:1}
+:root[class*="th-"] .top::before{content:"";position:absolute;inset:0;pointer-events:none}
+:root[class*="th-"] .chip,:root[class*="th-"] .strip button.on{color:var(--hdr)}
+:root[class*="th-"] .chip.s-draft,:root[class*="th-"] .chip.s-none{color:#fff}
+.th-mountain .top::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80' preserveAspectRatio='none'%3E%3Cpath d='M0 80L60 30L95 55L150 8L205 50L250 22L300 60L350 26L400 50V80Z' fill='%23fff' fill-opacity='.09'/%3E%3C/svg%3E") bottom/100% 70% no-repeat}
+.th-camp .top::before{background:linear-gradient(90deg,transparent calc(50% - 1px),rgb(255 255 255/.08) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),radial-gradient(circle at 50% 100%,transparent 70px,rgb(255 255 255/.08) 71px 73px,transparent 74px)}
+.th-mission .top::before{opacity:.8;background-image:radial-gradient(circle,#fff 0 1px,transparent 1.5px),radial-gradient(circle,#cfe0ff 0 .8px,transparent 1.3px);background-size:70px 70px,43px 43px;background-position:0 0,20px 30px}
+.th-notebook .top::before{background:repeating-linear-gradient(to bottom,transparent 0 23px,rgb(255 255 255/.08) 23px 24px)}
+.th-notebook main{background-image:linear-gradient(90deg,transparent 10px,rgb(214 69 69/.22) 10px 11.5px,transparent 11.5px),repeating-linear-gradient(to bottom,transparent 0 31px,color-mix(in srgb,#3b6fd4 12%,transparent) 31px 32px)}
+.th-notebook h1,.th-notebook h2,.th-notebook h3{font-family:Caveat,Archivo,cursive;letter-spacing:0;font-weight:700}
+.th-notebook .ttl h1{font-size:clamp(44px,11vw,60px)}
+.th-bento .top::before{opacity:.10;background:radial-gradient(circle at 50% 100%,transparent 9px,#fff 9px 10.5px,transparent 11px,transparent 14px,#fff 14px 15.5px,transparent 16px) 0 0/32px 16px}
+.th-arcade .top::before{background:linear-gradient(rgb(255 46 136/.12) 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,rgb(255 46 136/.12) 1px,transparent 1px) 0 0/16px 16px}
+.th-arcade h1,.th-arcade h2,.th-arcade .logo,.th-arcade .chip{font-family:Silkscreen,monospace;letter-spacing:0;font-weight:400}
+.th-arcade .ttl h1{font-size:clamp(30px,8vw,44px)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px}
+.tcard{border:2px solid var(--ln);background:var(--bg);border-radius:14px;padding:0;overflow:hidden;text-align:left;cursor:pointer;display:grid}
+.tcard.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.tcard .sw{height:46px;display:flex;align-items:center;gap:8px;padding:0 10px;color:#fff;font-weight:700;font-size:14px}
+.tcard .sw svg{width:18px;height:18px}
+.tcard .sw i{margin-left:auto;width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.tcard .tx{padding:8px 10px 10px;display:grid;gap:2px}
+.tcard .tx b{font-size:15px}
+.tcard .tx span{font-size:13px;color:var(--mu);line-height:1.35}
+.ibtn{border:0;background:rgb(255 255 255/.16);color:#fff;border-radius:99px;width:36px;height:36px;display:inline-grid;place-items:center;cursor:pointer;flex:none}
+.ibtn svg{width:18px;height:18px}
 @keyframes lid{from{transform:translateY(-46px);opacity:0}}
-.tagc{position:relative;flex:1;border:2px solid var(--gold);border-radius:8px;padding:10px 12px 10px 22px;display:grid;gap:2px;background:var(--bg)}
-.tagc::before{content:"";position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--gold)}
+.tagc{position:relative;flex:1;border:2px solid var(--gold,var(--red));border-radius:8px;padding:10px 12px 10px 22px;display:grid;gap:2px;background:var(--bg)}
+.tagc::before{content:"";position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--gold,var(--red))}
 .tagc b{font-size:18px}
 .tagc span{font-size:14px;color:var(--mu)}
 .brand{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:800}
@@ -333,6 +381,15 @@ const ic={
  spark:'<svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>',
  gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="10" width="17" height="11" rx="1.5"/><path d="M2.5 10h19v-3h-19zM12 7v14M12 7c-1.5-3.5-6-4.5-6-1.5C6 7 12 7 12 7zM12 7c1.5-3.5 6-4.5 6-1.5C18 7 12 7 12 7z"/></svg>',
  snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>',
+ box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M2 9h20l-2-4H4z"/></svg>',
+ leaf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-9 6-14 15-15-1 9-6 15-15 15z"/><path d="M5 19l7-7"/></svg>',
+ flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h12l-3 4 3 4H5"/></svg>',
+ whistle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="14" r="6"/><path d="M13 10h8v4h-6M9 14h.01"/></svg>',
+ rocket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c4 3 5 8 4 13H8C7 10 8 5 12 2z"/><path d="M8 15l-3 3h4M16 15l3 3h-4M10 19l2 3 2-3"/><circle cx="12" cy="9" r="1.6"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3M3 21h18"/></svg>',
+ bento:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M12 12h9"/></svg>',
+ coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M10 9h3.5a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3H14"/></svg>',
+ palette:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.6-1-2.6S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg>',
  moon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>'
 };
 const FOODS=[
@@ -426,8 +483,57 @@ function status(d){
  if(x.off.length)return'off';if(x.meals.every(m=>m.done))return'kept';return d>=today()?'locked':'partial';
 }
 const HOL=()=>!!(S.profile&&S.profile.holiday);
-const lb=k=>HOL()&&k==='locked'?'Wrapped':LBL[k];
-const LK=()=>HOL()?ic.gift:ic.lock;
+const pl=(k,w)=>`${k} ${w}${k===1?'':'s'}`;
+const TH={
+ classic:{name:'Classic',desc:'The original tomato red.',hdr:'#df3d27',acc:'#ffffff',ico:'lock',v:'Lock',va:'Lock anyway',vd:'Locked',vl:'locked',un:'Change plan',unT:'Change a locked plan?',unL:d=>`You can, but it goes on the record for ${d}.`,unB:'Unlock and edit',keep:'Keep it locked',log:'Plan changes',hint:"After locking you can't add or swap food without logging a reason.",tK:'Day kept.',tU:'Unlocked. Lock it again when you are done.'},
+ holiday:{name:'Christmas',desc:'Pine, cranberry and snow. Locked days are wrapped presents.',hdr:'#0f4d32',acc:'#e5b53a',ico:'gift',v:'Wrap',va:'Wrap anyway',vd:'Wrapped',vl:'wrapped',un:'Unwrap early',unT:'Unwrap this plan early?',unL:d=>`You can, but the reason gets written on ${d}'s gift tag.`,unB:'Unwrap and edit',keep:'Keep it wrapped',log:'Gift tags',hint:"Once it's wrapped, you can't add or swap food without unwrapping it early and writing why on the gift tag.",tK:'Gift opened: day kept.',tU:'Unwrapped. Wrap it again when you are done.',msg:{k:'Every planned item eaten. A gift to future you.',f:d=>`Opens ${d}. No peeking.`,p:k=>`${pl(k,'item')} left inside.`}},
+ prep:{name:'Meal prep',desc:'Steel and fresh green. Locked days are sealed containers.',hdr:'#38444f',acc:'#22a565',ico:'box',v:'Seal',va:'Seal anyway',vd:'Sealed',vl:'sealed',un:'Unseal early',unT:'Unseal this prep early?',unL:d=>`You can, but the reason goes in ${d}'s prep notes.`,unB:'Unseal and edit',keep:'Keep it sealed',log:'Prep notes',hint:"Once it's sealed, you can't add or swap food without unsealing it and noting why.",tK:'Every container emptied.',tU:'Unsealed. Seal it again when you are done.',msg:{k:'Every container emptied. The prep paid off.',f:d=>`Prepped and sealed for ${d}.`,p:k=>`${pl(k,'item')} still in containers.`}},
+ garden:{name:'Garden',desc:'Sage and blossom. Each kept day blooms.',hdr:'#4b6a3a',acc:'#d86d92',ico:'leaf',v:'Plant',va:'Plant anyway',vd:'Planted',vl:'planted',un:'Dig it up',unT:'Dig up this plan?',unL:d=>`You can, but the reason goes in ${d}'s garden notes.`,unB:'Dig up and edit',keep:'Leave it planted',log:'Garden notes',hint:"Once it's planted, you can't add or swap food without digging it up and noting why.",tK:'In full bloom.',tU:'Dug up. Plant it again when you are done.',msg:{k:'In full bloom. Consistency grows.',f:d=>`Planted. It sprouts ${d}.`,p:k=>`${pl(k,'item')} to go before it blooms.`}},
+ mountain:{name:'Mountain climb',desc:'Slate and summit orange. Kept days reach the top.',hdr:'#2e3d4d',acc:'#f07a32',ico:'flag',v:'Commit to',va:'Commit anyway',vd:'Committed',vl:'committed',un:'Change route',unT:'Change your route?',unL:d=>`You can, but the reason goes in ${d}'s route log.`,unB:'Change route and edit',keep:'Stay on route',log:'Route changes',hint:"Once you commit, you can't add or swap food without changing route and logging why.",tK:'Summit reached.',tU:'Route open. Commit again when you are done.',msg:{k:'Summit reached.',f:d=>`Route set for ${d}.`,p:k=>`${pl(k,'item')} to the summit.`}},
+ camp:{name:'Training camp',desc:'Scoreboard black and team blue. Kept days are wins.',hdr:'#121417',acc:'#4c7cf0',ico:'whistle',v:'Lock in',va:'Lock in anyway',vd:'Game plan set',vl:'locked in',un:'Call an audible',unT:'Call an audible?',unL:d=>`You can, but it goes in ${d}'s audible log.`,unB:'Call it and edit',keep:'Run the play',log:'Audibles',hint:"Once the game plan is set, changing it means calling an audible, and it gets logged.",tK:'Win.',tU:'Audible called. Lock in again when you are done.',msg:{k:'Win. You ran the game plan.',f:d=>`Game plan set for ${d}.`,p:k=>`${pl(k,'play')} left to run.`}},
+ mission:{name:'Mission control',desc:'Deep navy and launch orange. Lock a day to launch.',hdr:'#0b1530',acc:'#ff8a3d',ico:'rocket',v:'Launch',va:'Launch anyway',vd:'Launched',vl:'launched',un:'Abort and replan',unT:'Abort the mission?',unL:d=>`You can, but the reason goes in ${d}'s mission log.`,unB:'Abort and edit',keep:'Stay on mission',log:'Mission log',hint:"Once it's launched, changing course means aborting and logging why.",tK:'Orbit reached.',tU:'Mission aborted. Launch again when you are done.',msg:{k:'Orbit reached. Mission success.',f:d=>`Cleared for launch ${d}.`,p:k=>`${pl(k,'checkpoint')} to orbit.`}},
+ notebook:{name:'Notebook',desc:'Paper and blue ink. Sign each day like a journal.',hdr:'#24386e',acc:'#f4d35e',ico:'pen',v:'Sign',va:'Sign anyway',vd:'Signed',vl:'signed',un:'Cross it out',unT:'Cross out this plan?',unL:d=>`You can, but write the reason in ${d}'s margin.`,unB:'Cross out and edit',keep:'Keep it signed',log:'Margin notes',hint:"Once it's signed, changes get crossed out and noted in the margin.",tK:'Gold star.',tU:'Crossed out. Sign it again when you are done.',msg:{k:'Gold star. Every line checked.',f:d=>`Signed and dated for ${d}.`,p:k=>`${pl(k,'line')} left to check.`}},
+ bento:{name:'Bento',desc:'Lacquer and indigo. Each day is a packed box.',hdr:'#1f1d1c',acc:'#6f8fd0',ico:'bento',v:'Pack',va:'Pack anyway',vd:'Packed',vl:'packed',un:'Repack',unT:'Repack this box?',unL:d=>`You can, but the reason gets noted on ${d}'s box.`,unB:'Repack and edit',keep:'Keep it packed',log:'Repack notes',hint:"Once it's packed, repacking it gets noted on the box.",tK:'Box finished.',tU:'Box open. Pack it again when you are done.',msg:{k:'Every compartment finished. Wrapped up neatly.',f:d=>`Packed for ${d}.`,p:k=>`${pl(k,'item')} left in the box.`}},
+ arcade:{name:'Arcade',desc:'Neon pixels on black. Save the game, clear the level.',hdr:'#120a2e',acc:'#ff2e88',ico:'coin',v:'Save',va:'Save anyway',vd:'Saved',vl:'saved',un:'Use a continue',unT:'Use a continue?',unL:d=>`You can, but it's recorded in ${d}'s continues.`,unB:'Continue and edit',keep:'Keep my save',log:'Continues used',hint:"Once it's saved, editing costs a continue and gets recorded.",tK:'Level clear!',tU:'Continue used. Save again when you are done.',msg:{k:'Level clear!',f:d=>`Game saved for ${d}.`,p:k=>`${pl(k,'item')} to clear the level.`}}
+};
+const BASE=()=>TH[S.profile&&S.profile.theme]&&S.profile.theme!=='holiday'?S.profile.theme:'classic';
+const AT=()=>HOL()?'holiday':BASE();
+const W=()=>TH[AT()];
+const FONTS={notebook:'Caveat:wght@700',arcade:'Silkscreen'},fontsLoaded={};
+const saveLook=()=>{try{localStorage.setItem('lokcal:look',JSON.stringify({theme:S.profile.theme||'classic',holiday:!!S.profile.holiday}))}catch{}};
+const readLook=()=>{try{return JSON.parse(localStorage.getItem('lokcal:look')||'null')}catch{return null}};
+function applyTheme(){const a=AT(),r=document.documentElement;
+ [...r.classList].forEach(c=>{if(c.startsWith('th-'))r.classList.remove(c)});
+ r.classList.toggle('hol',a==='holiday');if(a!=='holiday'&&a!=='classic')r.classList.add('th-'+a);
+ if(FONTS[a]&&!fontsLoaded[a]){fontsLoaded[a]=1;const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${FONTS[a]}&display=swap`;document.head.appendChild(l)}
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TH[a].hdr;}
+function slotState(x){const sl=daySlots(x.date||SEL).filter(s=>x.meals.some(m=>m.slot===s));return sl.map(s=>({s,done:x.meals.filter(m=>m.slot===s).every(m=>m.done)}))}
+function themeArt(x,kept,fut,drop){
+ const a=AT(),n=x.meals.length,dn=x.meals.filter(m=>m.done).length,pr=kept?1:fut||!n?0:dn/n,cls=`art${drop?' drop':''}`;
+ if(a==='holiday')return giftSVG(kept,drop);
+ if(a==='prep'){const ss=slotState(x).slice(0,6),L=ss.length||1,step=Math.min(24,Math.floor(92/L)),h=step-7,top=Math.round((100-L*step)/2)+2,F=['#c4884a','#4a9a3c','#ef8a6b','#e8873a','#d9b44a','#8e6bbf'];
+  return `<svg class="${cls}" viewBox="0 0 120 104" aria-hidden="true">${ss.map((c,i)=>{const y=top+i*step,d=c.done&&!fut;
+   return d?`<rect x="32" y="${y+5}" width="56" height="${h}" rx="3" fill="none" stroke="#7f9aa8" stroke-width="1.4" stroke-dasharray="3 3"/>`:`<rect x="32" y="${y+5}" width="56" height="${h}" rx="3" fill="#e3eff4" stroke="#7f9aa8" stroke-width="1.4"/><rect x="35" y="${(y+5+h*.42).toFixed(1)}" width="50" height="${(h*.45).toFixed(1)}" rx="2" fill="${F[i%6]}"/><path d="M38 ${y+8}v${Math.max(2,h-6)}" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><rect x="30" y="${y}" width="60" height="6" rx="2" fill="var(--red)"/>`}).join('')}${kept?'<circle cx="60" cy="52" r="12" fill="var(--red)"/><path d="M54 52l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>':''}<ellipse cx="60" cy="101" rx="36" ry="3" fill="currentColor" opacity=".1"/></svg>`}
+ if(a==='garden'){const st=kept?4:fut?0:Math.min(3,Math.ceil(pr*3)),h=[4,18,32,44,50][st],top=78-h;
+  const leaves=st>=1?`<path d="M60 ${78-h*.35}c-10-2-16-8-16-14 8 0 14 5 16 14z" fill="var(--fc)"/><path d="M60 ${78-h*.45}c10-2 16-8 16-14-8 0-14 5-16 14z" fill="var(--fc)"/>`:'';
+  const leaves2=st>=2?`<path d="M60 ${78-h*.75}c-8-1-13-6-13-11 6 0 11 4 13 11z" fill="var(--fc)"/><path d="M60 ${78-h*.8}c8-1 13-6 13-11-6 0-11 4-13 11z" fill="var(--fc)"/>`:'';
+  const head=st===3?`<ellipse cx="60" cy="${top-3}" rx="5" ry="7" fill="var(--red)" opacity=".8"/>`:st===4?`<g fill="var(--red)">${[0,72,144,216,288].map(r=>`<ellipse cx="60" cy="${top-9}" rx="6" ry="9" transform="rotate(${r} 60 ${top})"/>`).join('')}</g><circle cx="60" cy="${top}" r="5" fill="#f4c542"/>`:'';
+  return `<svg class="${cls}" viewBox="0 0 120 104" aria-hidden="true">${st>0?`<path d="M60 78V${top}" stroke="var(--fc)" stroke-width="3" stroke-linecap="round"/>`:'<ellipse cx="60" cy="76" rx="6" ry="4" fill="#7a5233"/>'}${leaves}${leaves2}${head}<path d="M36 78h48l-6 22H42z" fill="#c0703f"/><path d="M36 78h48l-6 22H42z" fill="#000" opacity=".12" clip-path="inset(0 50% 0 0)"/><rect x="33" y="74" width="54" height="8" rx="2" fill="#a85f33"/></svg>`}
+ if(a==='mountain'){const px=18+pr*(60-18),py=94-pr*(14-94)*-1;const cx=18+(60-18)*pr,cy=94+(16-94)*pr;
+  return `<svg class="${cls}" viewBox="0 0 120 104" aria-hidden="true"><path d="M2 98L60 16l58 82z" fill="var(--hdr)"/><path d="M60 16L48 33l6-2 6 5 6-5 6 2z" fill="#fff"/><path d="M60 16l58 82H60z" fill="#000" opacity=".15"/><path d="M18 94Q30 70 34 62T46 44 60 16" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 4" opacity=".7"/><path d="M60 16V2" stroke="currentColor" stroke-width="2"/><path d="M60 2h16l-4 4 4 4H60z" fill="${kept?'var(--red)':'none'}" stroke="var(--red)" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="5" fill="var(--red)" stroke="#fff" stroke-width="2"/></svg>`}
+ if(a==='camp')return `<div class="board ${drop?'art drop':''}" style="height:auto" aria-hidden="true"><div><span>YOU</span><b>${dn}</b></div><div><span>PLAN</span><b>${n}</b></div><em>${kept?'WIN':fut?'PREGAME':x.off.length?'FLAG':`Q${Math.min(4,1+Math.floor(pr*4))}`}</em></div>`;
+ if(a==='mission'){const y=kept?-44:fut?0:-pr*30;
+  return `<svg class="${cls}" viewBox="0 0 120 104" aria-hidden="true">${kept?'<g fill="var(--cc)"><circle cx="20" cy="18" r="1.6"/><circle cx="98" cy="12" r="1.4"/><circle cx="104" cy="44" r="1.2"/><circle cx="14" cy="50" r="1.2"/></g><ellipse cx="60" cy="36" rx="46" ry="10" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>':''}<rect x="24" y="96" width="72" height="4" rx="2" fill="currentColor" opacity=".25"/><g transform="translate(0 ${y})">${!fut&&!kept&&pr>0?'<path d="M54 88q6 16 6 16t6-16z" fill="var(--cc)"/><path d="M57 88q3 9 3 9t3-9z" fill="var(--red)"/>':''}<path d="M60 30c10 8 13 26 10 58H50c-3-32 0-50 10-58z" fill="var(--card)" stroke="currentColor" stroke-width="2"/><path d="M60 30c6 5 9 11 9 18H51c0-7 3-13 9-18z" fill="var(--red)"/><circle cx="60" cy="60" r="5" fill="var(--hdr)" stroke="currentColor" stroke-width="2"/><path d="M50 74l-10 14h10zM70 74l10 14H70z" fill="var(--red)"/></g></svg>`}
+ if(a==='notebook'){const L=Math.min(6,Math.max(n,1)),dd=Math.round(pr*L);
+  return `<svg class="${cls}" viewBox="0 0 120 104" aria-hidden="true"><rect x="16" y="4" width="88" height="96" rx="3" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/><path d="M28 4v96" stroke="#d64545" stroke-opacity=".5"/>${Array.from({length:L},(_,i)=>{const y=18+i*12;return `<path d="M44 ${y+4}h50" stroke="currentColor" stroke-opacity=".25"/>${i<dd?`<path d="M32 ${y+1}l3 3 5-6" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:`<rect x="32" y="${y-3}" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-opacity=".5"/>`}`}).join('')}<path d="M62 92c4-8 6-8 6-2s4-6 6-2 4 0 10-3" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-linecap="round"/>${kept?'<path d="M96 14l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#f4c542" stroke="#c99a1e"/>':''}</svg>`}
+ if(a==='bento'){const ss=slotState(x).slice(0,4),cells=[[26,24,34,56],[62,24,32,26],[62,52,32,28],[26,52,34,28]];
+  if(fut||kept)return `<svg class="${cls}" viewBox="0 0 120 104" aria-hidden="true"><rect x="20" y="20" width="80" height="66" rx="8" fill="#1f1d1c"/>${kept?'<path d="M20 50h80v12H20z" fill="var(--red)"/><path d="M60 52c-14-16-26-12-22-2 4 6 22 2 22 2zM60 52c14-16 26-12 22-2-4 6-22 2-22 2z" fill="var(--red)" stroke="#000" stroke-opacity=".2"/><circle cx="60" cy="54" r="5" fill="var(--red)" stroke="#000" stroke-opacity=".25"/>':'<rect x="24" y="24" width="72" height="58" rx="6" fill="#2b2826"/><path d="M58 20h4v66h-4z" fill="var(--red)"/>'}<ellipse cx="60" cy="96" rx="44" ry="4" fill="currentColor" opacity=".1"/></svg>`;
+  return `<svg class="${cls}" viewBox="0 0 120 104" aria-hidden="true"><rect x="20" y="18" width="80" height="68" rx="8" fill="#1f1d1c"/><rect x="24" y="22" width="72" height="60" rx="5" fill="#b8322a"/>${cells.map((c,i)=>{const sl=ss[i];return `<rect x="${c[0]}" y="${c[1]}" width="${c[2]}" height="${c[3]}" rx="3" fill="#f5efe4"/>${sl&&!sl.done?`<circle cx="${c[0]+c[2]*.35}" cy="${c[1]+c[3]*.5}" r="${Math.min(c[2],c[3])*.22}" fill="var(--pc)"/><circle cx="${c[0]+c[2]*.65}" cy="${c[1]+c[3]*.45}" r="${Math.min(c[2],c[3])*.18}" fill="var(--fc)"/>`:''}`}).join('')}<ellipse cx="60" cy="96" rx="44" ry="4" fill="currentColor" opacity=".1"/></svg>`}
+ if(a==='arcade'){const on=Math.round(pr*10);return `<div class="pix ${drop?'art drop':''}" style="height:auto" aria-hidden="true"><b>${kept?'LEVEL CLEAR':fut?'READY?':x.off.length?'OUCH':'PLAYING'}</b><div class="bar">${Array.from({length:10},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</div><b style="color:var(--cc)">${kept?'+100 COINS':`${dn}/${n}`}</b></div>`}
+ return '';
+}
+const lb=k=>k==='locked'?W().vd:LBL[k];
+const LK=()=>ic[W().ico]||ic.lock;
 let JUST=null;
 function xmasCount(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();if(m===11&&d<25){const k=Math.round((new Date(y,11,25)-new Date(y,11,d))/864e5);return `${k} day${k===1?'':'s'} to Christmas`}if(m===11&&d===25)return 'Merry Christmas';if(m===11)return `${32-d} day${32-d===1?'':'s'} to New Year`;return ''}
 const giftSVG=(open,drop)=>`<svg class="gift ${open?'open':''} ${drop?'drop':''}" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="42" ry="5" fill="currentColor" opacity=".12"/><rect x="22" y="54" width="76" height="56" rx="4" fill="var(--red)"/><rect x="22" y="54" width="22" height="56" rx="4" fill="#000" opacity=".14"/><rect x="54" y="54" width="12" height="56" fill="var(--gold)"/><g class="spk" fill="var(--gold)"><path d="M30 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M92 18l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"/><path d="M62 8l1.2 3.6 3.6 1.2-3.6 1.2-1.2 3.6-1.2-3.6-3.6-1.2 3.6-1.2z"/></g><g class="lid"><rect x="16" y="40" width="88" height="18" rx="3" fill="var(--red)"/><rect x="16" y="52" width="88" height="6" fill="#000" opacity=".16"/><rect x="54" y="40" width="12" height="18" fill="var(--gold)"/><path d="M60 40C46 20 28 28 42 40Z" fill="var(--gold)"/><path d="M60 40C74 20 92 28 78 40Z" fill="var(--gold)"/><path d="M60 40C50 26 38 30 45 38" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="2"/><circle cx="60" cy="39" r="5.5" fill="#c99a1e"/></g></svg>`;
@@ -556,19 +662,19 @@ const qtxt=m=>m.q===1?m.serving:`${m.q} × ${m.serving}`;
 /* ---------- render ---------- */
 function syncText(){if(S.sample)return'Sample data';if(syncNote)return syncNote;return 'Saved on this phone'}
 function renderTop(){
- const T=today();const cd=HOL()?xmasCount():'';let h=`<div class="brand"><span class="logo">${LK()}Lokcal</span><span class="bright"><span class="sync">${cd?`<span class="cd">${cd}</span>`:''}${esc(syncText())}</span><button class="hbtn" data-act="holiday" aria-pressed="${HOL()}" aria-label="Holiday mode ${HOL()?'on':'off'}">${ic.snow}${HOL()?'Holiday on':'Holiday'}</button></span></div>`;
+ const T=today();const cd=HOL()?xmasCount():'';let h=`<div class="brand"><span class="logo">${LK()}Lokcal</span><span class="bright"><span class="sync">${cd?`<span class="cd">${cd}</span>`:''}${esc(syncText())}</span><button class="ibtn" data-act="themes" aria-label="Themes">${ic.palette}</button><button class="hbtn" data-act="holiday" aria-pressed="${HOL()}" aria-label="Holiday mode ${HOL()?'on':'off'}">${ic.snow}${HOL()?'Holiday on':'Holiday'}</button></span></div>`;
  if(!S.profile){$('#topc').innerHTML=h;return}
  if(VIEW==='day'){
   const st=status(SEL),x=getDay(SEL);
   const chip=st==='locked'||st==='kept'||st==='partial'||st==='off'?`${LK()}${lb(st)}`:lb(st);
   let strip='';for(let i=-3;i<=3;i++){const d=addDays(SEL,i),dt=parse(d);strip+=`<button data-act="date:${d}" class="${d===SEL?'on':''} ${d===T?'td':''}" aria-label="${esc(long(d))}, ${lb(status(d))}"><small>${dt.toLocaleDateString([],{weekday:'narrow'})}</small><b>${dt.getDate()}</b><span class="dot s-${status(d)}"></span></button>`}
-  h+=`<div class="ttl"><h1>${rel(SEL)}</h1><span class="chip s-${st}">${chip}</span></div><p class="sub">${long(SEL)}${x.locked&&x.lockedAt?` · ${HOL()?'wrapped':'locked'} ${when(x.lockedAt,SEL)}`:''}</p><div class="strip">${strip}</div>`;
+  h+=`<div class="ttl"><h1>${rel(SEL)}</h1><span class="chip s-${st}">${chip}</span></div><p class="sub">${long(SEL)}${x.locked&&x.lockedAt?` · ${W().vl} ${when(x.lockedAt,SEL)}`:''}</p><div class="strip">${strip}</div>`;
  }else h+=`<div class="ttl"><h1>${{foods:'My foods',progress:'Progress',targets:'Targets'}[VIEW]}</h1></div>`;
  $('#topc').innerHTML=h;
 }
 function render(){
  if(!S.profile)return;
- document.documentElement.classList.toggle('hol',HOL());
+ applyTheme();
  renderTop();
  const ban=S.sample?`<div class="banner"><span><b>Sample data.</b> Four weeks of example history so you can try everything. Tap Start fresh to set up your own plan; nothing is saved until then.</span><button class="ghost" data-act="fresh">Start fresh</button></div>`:'';
  $('#main').innerHTML=ban+({day:viewDay,foods:viewFoods,progress:viewProg,targets:viewTargets}[VIEW])();
@@ -711,19 +817,19 @@ function viewDay(){
    <div class="fr"><span>Protein at least ${pMin} g</span><em class="${pOk?'ok':'no'}">${pOk?fmt(pl.p)+' g':d(pl.p,pMin,'g')}</em></div>
    <div class="fr"><span>Carbs <span class="mu">(flexible)</span></span><em>${d(pl.c,t.c,'g')}</em></div>
    <div class="fr"><span>Fat <span class="mu">(flexible)</span></span><em>${d(pl.f,t.f,'g')}</em></div></div>
-   <button class="pri" data-act="lock" ${can?'':'disabled'}>${LK()}${fit?`${HOL()?'Wrap':'Lock'} ${esc(relLow(SEL))}'s plan`:HOL()?'Wrap anyway':'Lock anyway'}</button>
-   ${fit?`<p class="hint">${HOL()?"Once it's wrapped, you can't add or swap food without unwrapping it early and writing why on the gift tag.":"After locking you can't add or swap food without logging a reason."}</p>`:can?`<p class="hint">Strict lock is off, so you can lock a plan that misses its goal.</p>`:`<p class="hint">Get calories within ${S.profile.tol}% and protein to ${pMin} g to lock. Strict lock can be changed in Targets.</p>`}<div class="row"><button class="ghost" data-act="copyday:${SEL}">Copy this plan to other days</button>${pasteBtn(SEL)}</div></section>`;
+   <button class="pri" data-act="lock" ${can?'':'disabled'}>${LK()}${fit?`${W().v} ${esc(relLow(SEL))}'s plan`:W().va}</button>
+   ${fit?`<p class="hint">${W().hint}</p>`:can?`<p class="hint">Strict lock is off, so you can lock a plan that misses its goal.</p>`:`<p class="hint">Get calories within ${S.profile.tol}% and protein to ${pMin} g to lock. Strict lock can be changed in Targets.</p>`}<div class="row"><button class="ghost" data-act="copyday:${SEL}">Copy this plan to other days</button>${pasteBtn(SEL)}</div></section>`;
   }
  }else{
   const fut=SEL>T;
-  hd=fut?`${HOL()?'Wrapped':'Locked in'} for ${relLow(SEL)}`:`${fmt(kE)} of ${fmt(kP)} kcal eaten`;
+  hd=fut?`${W().vd} for ${relLow(SEL)}`:`${fmt(kE)} of ${fmt(kP)} kcal eaten`;
   sub=fut?`${fmt(kP)} kcal planned · check meals off on the day`:`${dn} of ${n} planned items checked${x.off.length?` · ${x.off.length} off plan`:''}`;
   const tmw=addDays(T,1),ts=status(tmw);
-  const kept=status(SEL)==='kept',gift=HOL()?`<div class="wrapcard">${giftSVG(kept,JUST===SEL)}<div class="tagc"><b>${kept?'Kept':'Wrapped'}</b><span>${x.lockedAt?`Wrapped ${when(x.lockedAt,SEL)}`:''}</span><span>${kept?'Every planned item eaten. A gift to future you.':fut?`Opens ${relLow(SEL)}. No peeking.`:x.off.length?'Something extra got eaten. Get back on plan next meal.':`${n-dn} item${n-dn===1?'':'s'} left inside.`}</span></div></div>`:'';JUST=null;
+  const kept=status(SEL)==='kept',Wt=W(),gift=Wt.msg?`<div class="wrapcard">${themeArt(x,kept,fut,JUST===SEL)}<div class="tagc"><b>${kept?'Kept':Wt.vd}</b><span>${x.lockedAt?`${Wt.vd} ${when(x.lockedAt,SEL)}`:''}</span><span>${kept?Wt.msg.k:fut?Wt.msg.f(relLow(SEL)):x.off.length?'Something extra got eaten. Get back on plan next meal.':Wt.msg.p(n-dn)}</span></div></div>`:'';JUST=null;
   box=`<section class="card">${gift}${fut?`<p class="lede" style="margin:0">The plan is set. Come back ${relLow(SEL)} and tick each item as you eat it.</p>`:`<div class="prog"><i style="width:${n?dn/n*100:0}%"></i></div><p class="mu" style="font-size:14px">${dn===n&&!x.off.length?'Every planned item eaten, nothing extra. Day kept.':dn===n?'Plan finished, but off-plan food was logged.':`${n-dn} item${n-dn===1?'':'s'} left on the plan`}</p>`}
-  ${ahead(x)?`<span class="badge">${ic.moon}${HOL()?'Wrapped':'Locked'} the night before</span>`:''}
-  <div class="row">${SEL===T?(ts==='none'||ts==='draft'?`<button class="pri" data-act="date:${tmw}">Plan tomorrow</button>`:`<button class="ghost" data-act="date:${tmw}">${LK()}Tomorrow is ${HOL()?'wrapped':'locked'}</button>`):''}
-  <button class="ghost" data-act="unlock">${HOL()?ic.gift+'Unwrap early':ic.unlock+'Change plan'}</button><button class="ghost" data-act="copyday:${SEL}">Copy day</button></div></section>`;
+  ${ahead(x)?`<span class="badge">${ic.moon}${W().vd} the night before</span>`:''}
+  <div class="row">${SEL===T?(ts==='none'||ts==='draft'?`<button class="pri" data-act="date:${tmw}">Plan tomorrow</button>`:`<button class="ghost" data-act="date:${tmw}">${LK()}Tomorrow is ${W().vl}</button>`):''}
+  <button class="ghost" data-act="unlock">${AT()==='classic'?ic.unlock:LK()}${W().un}</button><button class="ghost" data-act="copyday:${SEL}">Copy day</button></div></section>`;
  }
  const left=`<section class="card"><h2>${esc(hd)}</h2><p class="lede">${esc(sub)}</p>${bars(x,x.locked)}</section>${box}`;
  const slots=daySlots(SEL);
@@ -741,7 +847,7 @@ function viewDay(){
   <div class="addrow"><button class="add" data-act="offadd">+ Log something off plan</button><button class="add desc" data-act="offdesc">${ic.spark}Describe it</button></div><p class="note">Off-plan food counts toward what you ate and breaks the day's streak. Be honest; the plan only works if the log is true.</p></section>`;
  }
  if(!x.locked)right=`<div><button class="ghost" style="width:100%" data-act="slots:${SEL}">Adjust meals for ${esc(relLow(SEL))}</button>${x.slots?`<p class="note">This day has its own meal list (${x.slots.length} meals). Your default has ${S.profile.slots.length}.</p>`:''}</div>`+right;
- if(x.unlocks.length)right+=`<section class="slot log"><div class="slh"><h3>${HOL()?'Gift tags':'Plan changes'}</h3><span>${x.unlocks.length}×</span></div>${x.unlocks.map(u=>`<p><b>${when(u.at,SEL)}</b> · ${esc(u.reason)}</p>`).join('')}</section>`;
+ if(x.unlocks.length)right+=`<section class="slot log"><div class="slh"><h3>${W().log}</h3><span>${x.unlocks.length}×</span></div>${x.unlocks.map(u=>`<p><b>${when(u.at,SEL)}</b> · ${esc(u.reason)}</p>`).join('')}</section>`;
  return `<div class="wrap two"><div class="left">${left}</div><div class="right">${right}</div></div>`;
 }
 function viewFoods(){
@@ -762,10 +868,10 @@ function viewProg(){
  let hdr='';for(let i=0;i<7;i++)hdr+=`<small>${parse(addDays(start,i)).toLocaleDateString([],{weekday:'narrow'})}</small>`;
  let cells='';for(let i=0;i<28;i++){const d=addDays(start,i),s=status(d);cells+=`<button class="cell s-${s} ${d===T?'td':''}" data-act="go:${d}" aria-label="${esc(long(d))}: ${lb(s)}">${parse(d).getDate()}</button>`}
  const recent=past.slice(0,10).map(d=>{const x=getDay(d),s=status(d);return `<tr><td><button data-act="go:${d}">${esc(rel(d)==='Today'||rel(d)==='Yesterday'?rel(d):parse(d).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))}</button></td><td>${lb(s)}</td><td class="n">${x.meals.length?fmt(kc(tot([...x.meals.filter(m=>m.done),...x.off]))):'–'}</td><td class="n">${x.meals.length?fmt(kc(tot(x.meals))):'–'}</td></tr>`}).join('');
- return `<div class="wrap two"><div class="left"><section class="card"><div class="big"><b>${st}</b><span>day streak</span></div><p class="lede">${done.length?`You kept ${kept} of ${done.length} ${HOL()?'wrapped':'locked'} days in the last four weeks.`:'Lock a plan and eat exactly that to start a streak.'}</p>
- <div class="stats"><div><b>${done.length?Math.round(kept/done.length*100):0}%</b><span>${HOL()?'wrapped':'locked'} days kept</span></div><div><b>${locked.length?Math.round(ah/locked.length*100):0}%</b><span>planned the night before</span></div><div><b>${pHit}%</b><span>of protein goal eaten, on average</span></div><div><b>${offs}</b><span>off-plan items</span></div><div><b>${unl}</b><span>plan changes</span></div><div><b>${28-locked.length}</b><span>days never ${HOL()?'wrapped':'locked'}</span></div></div></section></div>
+ return `<div class="wrap two"><div class="left"><section class="card"><div class="big"><b>${st}</b><span>day streak</span></div><p class="lede">${done.length?`You kept ${kept} of ${done.length} ${W().vl} days in the last four weeks.`:'Lock a plan and eat exactly that to start a streak.'}</p>
+ <div class="stats"><div><b>${done.length?Math.round(kept/done.length*100):0}%</b><span>${W().vl} days kept</span></div><div><b>${locked.length?Math.round(ah/locked.length*100):0}%</b><span>planned the night before</span></div><div><b>${pHit}%</b><span>of protein goal eaten, on average</span></div><div><b>${offs}</b><span>off-plan items</span></div><div><b>${unl}</b><span>plan changes</span></div><div><b>${28-locked.length}</b><span>days never ${W().vl}</span></div></div></section></div>
  <div class="right"><section class="card"><h2>Last four weeks</h2><div class="cal">${hdr}${cells}</div>
- <div class="lgd"><span><i style="background:${HOL()?'linear-gradient(var(--gold),var(--gold)) center/3px 100% no-repeat,linear-gradient(var(--gold),var(--gold)) center/100% 3px no-repeat,':''}var(--red)"></i>Kept</span><span><i style="background:repeating-linear-gradient(-45deg,var(--red) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1.5px var(--red)"></i>${HOL()?'Wrapped, items missed':'Locked, items missed'}</span><span><i style="box-shadow:inset 0 0 0 2px var(--red);background:radial-gradient(circle at 70% 30%,var(--cc) 0 3px,transparent 3.5px)"></i>Off plan</span><span><i style="box-shadow:inset 0 0 0 2px var(--ln)"></i>${HOL()?'Not wrapped':'Not locked'}</span></div></section>
+ <div class="lgd"><span><i style="background:${HOL()?'linear-gradient(var(--gold),var(--gold)) center/3px 100% no-repeat,linear-gradient(var(--gold),var(--gold)) center/100% 3px no-repeat,':''}var(--red)"></i>Kept</span><span><i style="background:repeating-linear-gradient(-45deg,var(--red) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1.5px var(--red)"></i>${W().vd}, items missed</span><span><i style="box-shadow:inset 0 0 0 2px var(--red);background:radial-gradient(circle at 70% 30%,var(--cc) 0 3px,transparent 3.5px)"></i>Off plan</span><span><i style="box-shadow:inset 0 0 0 2px var(--ln)"></i>Not ${W().vl}</span></div></section>
  <section class="card"><h2>Recent days</h2><div class="scroll"><table><thead><tr><th>Day</th><th>Result</th><th class="n">Eaten kcal</th><th class="n">Planned</th></tr></thead><tbody>${recent}</tbody></table></div></section></div></div>`;
 }
 function viewTargets(){
@@ -774,7 +880,7 @@ function viewTargets(){
  <div class="kbig" id="tk" style="margin-top:14px">${fmt(k)} <span style="font-size:20px">kcal</span></div><div class="split" id="tsplit">${split(t)}</div><p class="note" id="tpct">${pct(t)}</p>
  <div class="g3" style="margin-top:14px"><label class="f">Protein (g)<input id="tp" type="number" inputmode="numeric" min="0" value="${t.p}"></label><label class="f">Carbs (g)<input id="tc" type="number" inputmode="numeric" min="0" value="${t.c}"></label><label class="f">Fat (g)<input id="tf" type="number" inputmode="numeric" min="0" value="${t.f}"></label></div></section>
 </div>
- <div class="right"><section class="card"><h3 style="font-size:22px">Lock rules</h3><div class="form" style="margin-top:12px">
+ <div class="right"><section class="card"><h3 style="font-size:22px">Theme</h3><p class="lede">${esc(TH[AT()].name)}${HOL()?` (over ${esc(TH[BASE()].name)})`:''}: ${esc(TH[AT()].desc)}</p><div class="row"><button class="ghost" data-act="themes">${ic.palette}Change theme</button></div></section><section class="card"><h3 style="font-size:22px">Lock rules</h3><div class="form" style="margin-top:12px">
  <label class="tog">Strict lock: only lock plans that hit the goal<input id="tstrict" type="checkbox" ${P.strict?'checked':''}></label>
  <label class="f">Calorie tolerance<select id="ttol">${[3,5,8,10].map(v=>`<option value="${v}" ${P.tol===v?'selected':''}>±${v}%</option>`).join('')}</select></label>
  </div></section>
@@ -817,6 +923,11 @@ function renderSheet(){
   h=top(m.name)+`<div class="form"><span class="mu">${esc(m.serving)} per serving</span><div class="step"><button data-act="q:-0.25" aria-label="Less">−</button><output>${s.q} serv</output><button data-act="q:0.25" aria-label="More">+</button></div><span>${kc(sm)} kcal · ${macLine(sm)}</span>
   <label class="f">Meal<select id="eslot">${slots.map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
   <button class="pri" data-act="saveedit">Save</button><button class="ghost danger" data-act="delitem">Remove from plan</button></div>`;
+ }else if(s.kind==='themes'){
+  const cur=AT();
+  h=top('Themes')+`<div class="form"><p class="lede" style="margin:0">Each theme changes the colours, the words for locking a day, and the picture you see on locked days.${HOL()?' Christmas is on right now; picking another theme switches Holiday off.':''}</p>
+  <div class="tgrid">${Object.entries(TH).map(([k,t])=>`<button class="tcard ${cur===k?'on':''}" data-act="settheme:${k}" aria-pressed="${cur===k}"><span class="sw" style="background:${t.hdr}">${ic[t.ico]||''}${esc(t.name)}<i style="background:${t.acc}"></i></span><span class="tx"><b>${esc(t.v)} → ${esc(t.vd)}</b><span>${esc(t.desc)}</span></span></button>`).join('')}</div>
+  <button class="pri" data-act="close">Done</button></div>`;
  }else if(s.kind==='recipe'){
   h=recipeSheet();
  }else if(s.kind==='calc'){
@@ -831,7 +942,7 @@ function renderSheet(){
   <div class="chips"><button data-act="cquick:tomorrow">Tomorrow</button><button data-act="cquick:week">Next 7 days</button><button data-act="cquick:weekdays">Weekdays</button><button data-act="cquick:same">Every ${parse(src.from).toLocaleDateString([],{weekday:'long'})}</button><button data-act="cquick:clear">Clear</button></div>
   <div class="cal" style="max-width:none;margin-top:0">${cal}</div>
   ${has?`<p class="grp" style="margin:0">${has} of these day${has===1?' already has':'s already have'} a plan</p><div class="seg"><button class="${s.mode==='replace'?'on':''}" data-act="cmode:replace">Replace it</button><button class="${s.mode==='add'?'on':''}" data-act="cmode:add">Add to it</button></div>`:''}
-  <label class="tog">${HOL()?'Wrap':'Lock'} these days now<input id="clock" type="checkbox" ${s.lock?'checked':''}></label>
+  <label class="tog">${W().v} these days now<input id="clock" type="checkbox" ${s.lock?'checked':''}></label>
   <button class="pri" data-act="cgo" ${sel.size?'':'disabled'}>${sel.size?`Paste into ${sel.size} day${sel.size===1?'':'s'}`:'Pick at least one day'}</button>
   <p class="note">The plan stays copied, so you can also open any day and tap Paste.</p></div>`;
  }else if(s.kind==='pastehere'){
@@ -846,8 +957,8 @@ function renderSheet(){
   ${s.date?`<label class="tog">Also make this my default<input id="sldef" type="checkbox"></label>`:'<p class="note">Removing a meal keeps any food already planned under it.</p>'}
   <p class="err" id="slerr"></p><button class="pri" data-act="slsave">Save meals</button></div>`;
  }else if(s.kind==='unlock'){
-  h=top(HOL()?'Unwrap this plan early?':'Change a locked plan?')+`<div class="form"><p class="lede" style="margin:0">${HOL()?`You can, but the reason gets written on ${esc(relLow(s.date))}'s gift tag.`:`You can, but it goes on the record for ${esc(relLow(s.date))}.`} What changed?</p><div class="chips">${['Plans changed','Eating out','Not hungry','Swapping a food','Planned wrong amounts'].map(r=>`<button data-act="reason:${r}">${r}</button>`).join('')}</div>
-  <textarea id="ur" placeholder="Reason"></textarea><p class="err" id="uerr"></p><button class="pri" data-act="dounlock">${HOL()?ic.gift+'Unwrap and edit':ic.unlock+'Unlock and edit'}</button><button class="ghost" data-act="close">${HOL()?'Keep it wrapped':'Keep it locked'}</button></div>`;
+  h=top(W().unT)+`<div class="form"><p class="lede" style="margin:0">${W().unL(esc(relLow(s.date)))} What changed?</p><div class="chips">${['Plans changed','Eating out','Not hungry','Swapping a food','Planned wrong amounts'].map(r=>`<button data-act="reason:${r}">${r}</button>`).join('')}</div>
+  <textarea id="ur" placeholder="Reason"></textarea><p class="err" id="uerr"></p><button class="pri" data-act="dounlock">${AT()==='classic'?ic.unlock:LK()}${W().unB}</button><button class="ghost" data-act="close">${W().keep}</button></div>`;
  }else if(s.kind==='food'){
   const f=S.profile.foods.find(x=>x.id===s.id)||{name:'',serving:'1 serving',p:'',c:'',f:''};
   h=top(s.id==='new'?'New food':'Edit food')+`<div class="form"><label class="f">Name<input id="cn" value="${esc(f.name)}"></label><label class="f">Serving<input id="cs" value="${esc(f.serving)}"></label>
@@ -939,13 +1050,15 @@ function act(a,arg){
  case'saveedit':{const m=mut(SH.date).meals.find(i=>i.id===SH.id);m.q=SH.q;m.slot=$('#eslot').value;saveDay(SH.date);closeSheet();render();break}
  case'delitem':{const d=mut(SH.date);d.meals=d.meals.filter(i=>i.id!==SH.id);saveDay(SH.date);closeSheet();render();break}
  case'tick':{if(SEL>today())return;const d=mut(SEL),m=d.meals.find(i=>i.id===arg);m.done=!m.done;m.doneAt=m.done?Date.now():null;saveDay(SEL);render();
-  if(status(SEL)==='kept')toast(HOL()?`Gift opened: day kept. Streak: ${streak()}`:`Day kept. Streak: ${streak()}`);break}
+  if(status(SEL)==='kept')toast(`${W().tK} Streak: ${streak()}`);break}
  case'offdel':{const d=mut(SEL);d.off=d.off.filter(o=>o.id!==arg);saveDay(SEL);render();break}
- case'lock':{const d=mut(SEL);d.locked=true;d.lockedAt=Date.now();saveDay(SEL);render();scrollTo(0,0);JUST=HOL()?SEL:null;render();toast(HOL()?(SEL>today()?`Wrapped. ${rel(SEL)} is decided.`:'Wrapped. Check meals off as you eat them.'):SEL>today()?`Locked. ${rel(SEL)} is decided.`:'Locked. Check meals off as you eat them.');break}
+ case'lock':{const d=mut(SEL);d.locked=true;d.lockedAt=Date.now();saveDay(SEL);render();scrollTo(0,0);JUST=W().msg?SEL:null;render();toast(SEL>today()?`${W().vd}. ${rel(SEL)} is decided.`:`${W().vd}. Check meals off as you eat them.`);break}
  case'unlock':openSheet({kind:'unlock',date:SEL});break;
  case'reason':$('#ur').value=arg;break;
  case'ctop':{$('#shc').scrollTo({top:0,behavior:'smooth'});SH.c._tried=true;markMiss();break}
- case'holiday':S.profile.holiday=!HOL();saveProf();render();toast(HOL()?'Holiday mode on. Locked days are now wrapped presents.':'Holiday mode off');break;
+ case'themes':openSheet({kind:'themes'});break;
+ case'settheme':{if(arg==='holiday'){S.profile.holiday=true}else{S.profile.theme=arg;S.profile.holiday=false}saveProf();saveLook();render();renderSheet();toast(`${TH[arg].name} theme on`);break}
+ case'holiday':S.profile.holiday=!HOL();saveProf();saveLook();render();toast(HOL()?'Holiday mode on. Locked days are now wrapped presents.':`Holiday mode off. Back to ${TH[BASE()].name}.`);break;
  case'calc':openSheet({kind:'calc',c:Object.assign(calcDefaults(),S.profile.calc||{})});break;
  case'cset':{const i=arg.indexOf(':'),k=arg.slice(0,i),v=arg.slice(i+1),c=SH.c;
   if(k==='units'&&v!==c.units){if(v==='metric'){if(+c.lb)c.kg=String(r1(c.lb*.45359));const ti=(+c.ft||0)*12+(+c.inch||0);if(ti)c.cm=String(Math.round(ti*2.54))}else{if(+c.kg)c.lb=String(Math.round(c.kg/.45359));if(+c.cm){const ti=Math.round(c.cm/2.54);c.ft=String(Math.floor(ti/12));c.inch=String(ti%12)}}}
@@ -986,7 +1099,7 @@ function act(a,arg){
   }
   closeSheet();render();toast('Meals updated');break}
  case'dounlock':{const r=$('#ur').value.trim();if(r.length<3){$('#uerr').textContent='Write a short reason. It stays on this day.';return}
-  const d=mut(SH.date);d.locked=false;d.unlocks.push({at:Date.now(),reason:r.slice(0,140)});saveDay(SH.date);closeSheet();render();toast(HOL()?'Unwrapped. Wrap it again when you are done.':'Unlocked. Lock it again when you are done.');break}
+  const d=mut(SH.date);d.locked=false;d.unlocks.push({at:Date.now(),reason:r.slice(0,140)});saveDay(SH.date);closeSheet();render();toast(W().tU);break}
  case'copy':{const src=S.days[arg];if(!src)return;const d=mut(SEL);if(src.slots&&!d.meals.length)d.slots=[...src.slots];d.meals=d.meals.concat(src.meals.map(m=>({...m,id:uid(),done:false,doneAt:null})));saveDay(SEL);render();toast(`Copied ${src.meals.length} items`);break}
  case'food':{const fo=S.profile.foods.find(x=>x.id===arg);if(fo&&fo.recipeId&&(S.profile.recipes||[]).some(r=>r.id===fo.recipeId)){act('recipe',fo.recipeId);return}openSheet({kind:'food',id:arg});break}
  case'recipe':{const ex=(S.profile.recipes||[]).find(r=>r.id===arg);openSheet({kind:'recipe',isNew:!ex,r:ex?clone(ex):{id:uid(),name:'',servings:'',cooked:'',pot:'',ing:[]},mode:'list'});break}
@@ -1031,7 +1144,7 @@ function act(a,arg){
  case'suggest':{const bw=parseFloat($('#bw').value),m=+$('#goal').value;if(!(bw>=80&&bw<=500)){toast('Enter bodyweight in pounds');return}
   const p=Math.round(bw),f=Math.round(bw*.35),c=Math.max(0,Math.round((bw*m-4*p-9*f)/4));S.profile.targets={p,c,f};saveProf();render();toast(`Targets set: ${fmt(bw*m)} kcal`);break}
  case'fresh':openSheet({kind:'confirm',title:'Start fresh?',msg:'This clears the sample history and gives you an empty calendar with the starter food list and default targets.',ok:'Start fresh',act:'dofresh'});break;
- case'dofresh':S.sample=false;S.profile=defProfile();S.days={};saveProf();closeSheet();SEL=today();VIEW='targets';render();toast('Set your targets, then plan tomorrow');break;
+ case'dofresh':{const lk={theme:S.profile.theme,holiday:S.profile.holiday};S.sample=false;S.profile=Object.assign(defProfile(),lk);}S.days={};saveProf();closeSheet();SEL=today();VIEW='targets';render();toast('Set your targets, then plan tomorrow');break;
  case'wipe':openSheet({kind:'confirm',title:'Erase everything?',msg:'All planned and logged days will be deleted and targets reset. Your food list stays.',ok:'Erase all days',act:'dowipe'});break;
  case'dowipe':{if(S.sample){act('dofresh');return}const ks=Object.keys(S.days),foods=S.profile.foods;S.days={};S.profile={...defProfile(),foods};ks.forEach(saveDay);saveProf();closeSheet();render();toast('Erased');break}
  case'export':{
@@ -1084,7 +1197,7 @@ document.addEventListener('change',e=>{
 /* ---------- boot ---------- */
 const loc=lsLoad();
 if(loc&&loc.profile){S.profile=Object.assign(defProfile(),loc.profile);S.days={};for(const k in loc.days||{})S.days[k]=norm(loc.days[k])}
-else{const s=makeSample();S.profile=s.profile;S.days=s.days;S.sample=true}
+else{const s=makeSample();S.profile=s.profile;S.days=s.days;S.sample=true;const lk=readLook();if(lk){S.profile.theme=lk.theme;S.profile.holiday=lk.holiday}}
 render();
 renderTop();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
