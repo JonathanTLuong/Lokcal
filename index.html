@@ -263,6 +263,17 @@ button.it{cursor:pointer;min-height:60px}
 .lgd i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.scr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:12px}.scr .ghost{min-height:44px;font-size:14px;padding:0 10px;justify-content:center}.scr svg{width:18px;height:18px;flex:none}
+.f.miss input{border-color:var(--pc);box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 25%,transparent)}
+#scan{position:fixed;inset:0;z-index:90;background:#121212;color:#fff;display:flex;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));overflow:auto}
+#scan>*{width:100%;max-width:520px}#scan .sch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}#scan h3{margin:0;font-size:21px;color:#fff}#scan .x{background:rgba(255,255,255,.16);color:#fff}
+#scan .scv{position:relative;aspect-ratio:4/3;background:#000;border-radius:18px;overflow:hidden;flex:none}#scan video{width:100%;height:100%;object-fit:cover;display:block}
+#scan .scf{position:absolute;left:8%;right:8%;top:28%;bottom:28%;border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+#scan .scf::after{content:'';position:absolute;left:6%;right:6%;top:50%;height:2px;background:#ff5a4e;animation:scl 1.4s ease-in-out infinite alternate}@keyframes scl{from{transform:translateY(-26px)}to{transform:translateY(26px)}}
+@media (prefers-reduced-motion:reduce){#scan .scf::after{animation:none}}
+#scan .scm{text-align:center;margin:16px 0;font-size:16px;line-height:1.45}#scan .scn{font-size:13px;opacity:.75;text-align:center;margin:4px 0 0}
+#scan .scbar{height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;margin-bottom:8px}#scan .scbar i{display:block;height:100%;background:#fff;transition:width .3s}
+#scan .scb{display:grid;gap:10px}#scan .ghost{border-color:rgba(255,255,255,.35);color:#fff}#scan .f{color:#fff}#scan .row2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}#scan .row2 input{font-size:18px;letter-spacing:.04em;color:#111;background:#fff;border-color:#fff}#scan .row2 input::placeholder{color:#888}
 .rpt{border:1px solid var(--ln);border-radius:14px;padding:16px;background:var(--bg);margin-top:4px}
 .rpt .rh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--ln);padding-bottom:8px}
 .rpt h4{margin:0;font-size:20px}.rpt .rs{font-size:13px;color:var(--mu)}.rpt .rt{font-size:13px;margin-top:8px}
@@ -674,7 +685,7 @@ function recipeSheet(){
  if(s.mode==='pick'){
   return `<div class="shh"><h3>Add an ingredient</h3><button class="x" data-act="rback" aria-label="Back to recipe">←</button></div>
   <div class="tabs"><button class="${s.itab!=='custom'?'on':''}" data-act="ritab:lib">Search</button><button class="${s.itab==='custom'?'on':''}" data-act="ritab:custom">Custom ingredient</button></div>
-  ${s.itab==='custom'?ingCustomForm(s.cust||(s.cust={bq:1,bu:'srv',q:1,u:'srv'})):`<input id="rsq" type="search" placeholder="Search foods, like olive oil" aria-label="Search ingredients" value="${esc(s.query||'')}" autocomplete="off"><div class="flist" id="rfl">${results(s.query||'','ing')}</div><p class="note" style="margin-top:8px">Not listed? Use Custom ingredient and enter the label's numbers.</p>`}`;
+  ${scanRow()}${s.itab==='custom'?ingCustomForm(s.cust||(s.cust={bq:1,bu:'srv',q:1,u:'srv'})):`<input id="rsq" type="search" placeholder="Search foods, like olive oil" aria-label="Search ingredients" value="${esc(s.query||'')}" autocomplete="off"><div class="flist" id="rfl">${results(s.query||'','ing')}</div><p class="note" style="margin-top:8px">Not listed? Use Custom ingredient and enter the label's numbers.</p>`}`;
  }
  if(s.mode==='amt'){const g=s.ing,c=lineCalc(g);
   const opts=g.src==='u'?uOpts(g):unitOpts(g.b).map(k=>[k,k==='srv'&&g.serving?`serving (${g.serving})`:uName(k,2)==='servings'?'serving':UNITS[k].l]);
@@ -701,11 +712,12 @@ function custMac(){const l=custLine(SH.cust);if(!(l.b.q>0))return'Enter the labe
 function ingCustomForm(c){
  const bu=c.bu||'srv',opts=unitOpts({q:1,u:bu,gw:parseFloat(c.gw)>0?+c.gw:null}),u=opts.includes(c.u)?c.u:bu;c.u=u;
  const all=UORDER.map(k=>[k,UNITS[k].l]);
- return `<div class="form"><label class="f">Ingredient<input id="iname" value="${esc(c.name||'')}" placeholder="Homemade broth"></label>
+ const mc=k=>c.miss&&c.miss.includes(k)?' miss':'';
+ return `<div class="form">${c.note?`<p class="note">${esc(c.note)}</p>`:''}<label class="f${mc('name')}">Ingredient<input id="iname" value="${esc(c.name||'')}" placeholder="Homemade broth"></label>
  <p class="grp" style="margin:4px 0 0">Nutrition label</p>
- <div class="g2"><label class="f">Label is for<input id="ibq" type="number" inputmode="decimal" min="0" step="any" value="${esc(c.bq??1)}"></label><label class="f">Unit${unitSel('ibu',all,bu)}</label></div>
+ <div class="g2"><label class="f${mc('serving')}">Label is for<input id="ibq" type="number" inputmode="decimal" min="0" step="any" value="${esc(c.bq??1)}"></label><label class="f">Unit${unitSel('ibu',all,bu)}</label></div>
  ${UNITS[bu].t!=='m'?`<label class="f">That amount weighs (optional)<span class="inu"><input id="igw" type="number" inputmode="decimal" min="0" step="any" value="${esc(c.gw??'')}" placeholder="From the label, e.g. 240"><i>g</i></span></label>`:''}
- <div class="g3"><label class="f">Protein g<input id="ip" type="number" inputmode="decimal" min="0" value="${esc(c.p??'')}"></label><label class="f">Carbs g<input id="ic" type="number" inputmode="decimal" min="0" value="${esc(c.c??'')}"></label><label class="f">Fat g<input id="if" type="number" inputmode="decimal" min="0" value="${esc(c.f??'')}"></label></div>
+ <div class="g3"><label class="f${mc('p')}">Protein g<input id="ip" type="number" inputmode="decimal" min="0" value="${esc(c.p??'')}"></label><label class="f${mc('c')}">Carbs g<input id="ic" type="number" inputmode="decimal" min="0" value="${esc(c.c??'')}"></label><label class="f${mc('f')}">Fat g<input id="if" type="number" inputmode="decimal" min="0" value="${esc(c.f??'')}"></label></div>
  <p class="grp" style="margin:4px 0 0">Amount you used</p>
  <div class="g2"><label class="f">Amount<input id="iq" type="number" inputmode="decimal" min="0" step="any" value="${esc(c.q??1)}"></label><label class="f">Unit${unitSel('iu',opts.map(k=>[k,UNITS[k].l]),u)}</label></div>
  <p class="note" id="imac" style="margin:0">${custMac()}</p>
@@ -1071,9 +1083,188 @@ function repSave(share){const f=repFile(SH),file=new File([f.data],f.name,{type:
  if(share){if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Lokcal report'}).catch(()=>{});return}toast("Sharing files isn't supported here. Downloading instead.")}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);if(!share)toast('Report saved')}
 
+/* ---------- scanning: barcodes and labels ---------- */
+/* ---------- barcode numbers ---------- */
+function gtinOk(s){if(!/^\d{8,14}$/.test(s))return false;let t=0;for(let i=s.length-2,w=3;i>=0;i--,w=4-w)t+=+s[i]*w;return(10-t%10)%10===+s[s.length-1]}
+function upcE2A(e){if(!/^[01]\d{7}$/.test(e))return null;const d=e.slice(1,7),n=+d[5];let m;
+ if(n<=2)m=d.slice(0,2)+n+'0000'+d.slice(2,5);else if(n===3)m=d.slice(0,3)+'00000'+d.slice(3,5);else if(n===4)m=d.slice(0,4)+'00000'+d[4];else m=d.slice(0,5)+'0000'+n;
+ return e[0]+m+e[7]}
+function codeOk(s){return s.length===8?gtinOk(s)||(!!upcE2A(s)&&gtinOk(upcE2A(s))):[12,13,14].includes(s.length)&&gtinOk(s)}
+/* ---------- barcode reader: EAN-13 / UPC-A / EAN-8 / UPC-E from bar widths ---------- */
+const BL=['3211','2221','2122','1411','1132','1231','1114','1312','1213','3112'].map(s=>[...s].map(Number));
+const BG=BL.map(a=>[...a].reverse());
+const EPAR=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+const UPAR=['GGGLLL','GGLGLL','GGLLGL','GGLLLG','GLGGLL','GLLGGL','GLLLGG','GLGLGL','GLGLLG','GLLGLG'];
+function bDig(r,set){const s=r[0]+r[1]+r[2]+r[3];let best=-1,be=9,se=9,par='';
+ for(const [k,T] of set)for(let d=0;d<10;d++){const p=T[d];let e=0;for(let i=0;i<4;i++)e+=Math.abs(r[i]*7/s-p[i]);if(e<be){se=be;be=e;best=d;par=k}else if(e<se)se=e}
+ return be<1.6&&se-be>0.25?[best,par,be]:null}
+function bGuard(r,i,n,m){for(let k=0;k<n;k++){const v=r[i+k]/m;if(v<0.4||v>1.9)return false}return true}
+function bTry(runs,i){const out=[];const LG=[['L',BL],['G',BG]],R=[['R',BL]];
+ // EAN-13 / UPC-A: 59 runs, 95 modules
+ if(i+59<=runs.length){let W=0;for(let k=0;k<59;k++)W+=runs[i+k];const m=W/95;
+  if(bGuard(runs,i,3,m)&&bGuard(runs,i+27,5,m)&&bGuard(runs,i+56,3,m)){let d='',p='',err=0,ok=true;
+   for(let j=0;j<12&&ok;j++){const o=i+3+j*4+(j>5?5:0),x=bDig(runs.slice(o,o+4),j<6?LG:R);if(!x)ok=false;else{d+=x[0];if(j<6)p+=x[1];err+=x[2]}}
+   if(ok){const f=EPAR.indexOf(p);if(f>=0&&gtinOk(f+d))out.push([f===0?d:f+d,err])}}}
+ // EAN-8: 43 runs, 67 modules
+ if(i+43<=runs.length){let W=0;for(let k=0;k<43;k++)W+=runs[i+k];const m=W/67;
+  if(bGuard(runs,i,3,m)&&bGuard(runs,i+19,5,m)&&bGuard(runs,i+40,3,m)){let d='',err=0,ok=true;
+   for(let j=0;j<8&&ok;j++){const o=i+3+j*4+(j>3?5:0),x=bDig(runs.slice(o,o+4),j<4?[['L',BL]]:R);if(!x)ok=false;else{d+=x[0];err+=x[2]}}
+   if(ok&&gtinOk(d))out.push([d,err])}}
+ // UPC-E: 33 runs, 51 modules
+ if(i+33<=runs.length){let W=0;for(let k=0;k<33;k++)W+=runs[i+k];const m=W/51;
+  if(bGuard(runs,i,3,m)&&bGuard(runs,i+27,6,m)){let d='',p='',err=0,ok=true;
+   for(let j=0;j<6&&ok;j++){const o=i+3+j*4,x=bDig(runs.slice(o,o+4),LG);if(!x)ok=false;else{d+=x[0];p+=x[1];err+=x[2]}}
+   if(ok)for(const ns of[0,1]){const pp=ns?p.replace(/[LG]/g,c=>c==='L'?'G':'L'):p,c=UPAR.indexOf(pp);if(c>=0){const e=ns+d+c;if(gtinOk(upcE2A(e)))out.push([e,err])}}}}
+ return out}
+function bLine(v){const n=v.length;if(n<60)return[];
+ // adaptive threshold from a running min/max
+ const W=Math.max(15,n>>4|1),mn=new Float32Array(n),mx=new Float32Array(n);
+ for(let i=0;i<n;i++){let a=255,b=0;for(let k=Math.max(0,i-W);k<=Math.min(n-1,i+W);k+=2){const x=v[k];if(x<a)a=x;if(x>b)b=x}mn[i]=a;mx[i]=b}
+ const runs=[];let col=-1,len=0,start=-1;
+ for(let i=0;i<n;i++){const c=mx[i]-mn[i]<28?0:v[i]<(mn[i]+mx[i])/2?1:0;if(c===col)len++;else{if(col>=0)runs.push([col,len]);col=c;len=1}}
+ runs.push([col,len]);const res=[];
+ for(const dir of[0,1]){const rr=dir?[...runs].reverse():runs,w=rr.map(r=>r[1]);
+  for(let i=1;i<rr.length-30;i++)if(rr[i][0]===1&&w[i-1]>=w[i]*3)for(const x of bTry(w,i))res.push(x)}
+ return res}
+function decodeBars(g,w,h){
+ const votes=new Map(),samp=(x,y)=>g[(y|0)*w+(x|0)];
+ const angs=[0,-6,6,-12,12,90,84,96,78,102];
+ for(const a of angs){const t=a*Math.PI/180,dx=Math.cos(t),dy=Math.sin(t),nx=-dy,ny=dx,L=Math.hypot(w,h);
+  for(let k=1;k<=18;k++){const off=(k/19-0.5)*0.8*(Math.abs(dy)>0.7?w:h),cx=w/2+nx*off,cy=h/2+ny*off,v=[];
+   for(let s=-L/2;s<L/2;s++){const x=cx+dx*s,y=cy+dy*s;if(x>=2&&y>=2&&x<w-3&&y<h-3)v.push((samp(x,y)*2+samp(x+nx*2,y+ny*2)+samp(x-nx*2,y-ny*2))/4)}
+   for(const [c,e] of bLine(v)){const o=votes.get(c)||{n:0,e:0};o.n++;o.e+=e;votes.set(c,o)}}
+  if([...votes.values()].some(o=>o.n>=3))break}
+ const best=[...votes.entries()].sort((a,b)=>b[1].n-a[1].n||a[1].e-b[1].e);
+ return best.length&&(best[0][1].n>=2||best[0][1].e<2.5)&&(best.length<2||best[0][1].n>best[1][1].n)?best[0][0]:null}
+/* ---------- nutrition label text -> numbers ---------- */
+function parseLabel(text){
+ const raw=String(text).replace(/\r/g,''),lines=raw.split('\n').map(l=>l.replace(/[|]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+ const fx=s=>s.replace(/(?<=\d)[Oo]|[Oo](?=\d)/g,'0').replace(/(?<=\d)[lI]|[lI](?=\d)/g,'1').replace(/(?<=\d),(?=\d{1,2}\b)/g,'.').replace(/(^|[\s(<])[Oo](?=\s*m?g\b)/g,'$10');
+ // value candidates after a keyword: numbers with a g unit, or a bare number whose final 9 may be a misread g
+ const vals=(s,unit)=>{const out=[];s=fx(s);const re=/(<\s*)?(\d+(?:\.\d+)?)\s*(mg|kcal|kj|g|9|%)?/gi;let m;
+  while((m=re.exec(s))){const u=(m[3]||'').toLowerCase();let v=parseFloat(m[2]);if(u==='%'||u==='mg'||u==='kj')continue;
+   if(m[1])v=v<=1?0.5:v-0.5;
+   if(unit==='g'){if(u==='g')out.push([v]);else if(u==='9'||/9$/.test(m[2])&&m[2].length>1&&!u){const w=u==='9'?v:parseFloat(m[2].slice(0,-1));out.push(u==='9'?[w]:[v,w])}else out.push([v])}
+   else out.push([v]);if(out.length>=1&&unit==='g')break}
+  return out[0]||null};
+ const find=(re,bad)=>{for(let i=0;i<lines.length;i++){const l=lines[i];const m=l.match(re);if(m&&!(bad&&bad.test(l))){let rest=l.slice(m.index+m[0].length);if(!/\d/.test(rest)&&lines[i+1])rest+=' '+lines[i+1];return rest}}return null};
+ const r={miss:[]};
+ // calories: US "Calories 190" or EU "... 250kcal"
+ let cal=null;const kl=lines.find(l=>/kcal/i.test(l));
+ if(kl){const m=fx(kl).match(/(\d+(?:\.\d+)?)\s*kcal/i);if(m)cal=+m[1]}
+ if(cal==null){const c=find(/calor\w*/i,/calories a day|2,?000 cal/i);if(c){const m=fx(c.split(/calories from/i)[0]).match(/\d+/);if(m)cal=+m[0]}}
+ const fat=find(/(total\s*)?fat\b/i,/sat|trans|poly|mono|from fat|saturates/i),carb=find(/carb\w*\.?/i,/fiber|fibre|sugar/i),pro=find(/prote\w*/i);
+ const cand={p:pro&&vals(pro,'g'),c:carb&&vals(carb,'g'),f:fat&&vals(fat,'g')},pc=s=>{const m=s&&fx(s).match(/(\d+)\s*%/);return m?+m[1]:null},dv={f:[pc(fat),78],c:[pc(carb),275]};
+ const dvp=(k,v)=>{const[q,D]=dv[k]||[];return q==null||v==null?0:Math.min(40,Math.abs(v/D*100-q))*1.5};
+ // pick the combination that best matches the calories
+ const P=cand.p||[null],C=cand.c||[null],F=cand.f||[null];let best=null,bs=1e9;
+ P.forEach((p,i)=>C.forEach((c,j)=>F.forEach((f,k)=>{const pen=(i+j+k)*8+dvp('f',f)+dvp('c',c);let sc=pen;if(cal!=null&&p!=null&&c!=null&&f!=null)sc+=Math.abs(4*p+4*c+9*f-cal);if(sc<bs){bs=sc;best=[p,c,f]}})));
+ [r.p,r.c,r.f]=best;r.kcal=cal;
+ // serving size
+ let sv=find(/serv\w*\.?\s*size:?/i);const per100=lines.find(l=>/per\s*100\s*(g|9|ml)\b/i.test(fx(l)));
+ if(sv){sv=fx(sv).trim().replace(/\(([^)/]*)\/[^)]*\)?/,'($1)').replace(/\((\d+(?:\.\d+)?)9\)/,'($1 g)').replace(/(\d)\s*(g|mL|ml)\b/g,(x,a,u)=>`${a} ${u.toLowerCase()}`).replace(/\b[0O]z\b/gi,'oz').replace(/\bt[bh]s?p\.?/gi,'tbsp').replace(/\btsp\.?/gi,'tsp').replace(/^(\d)[17](\d)(?=\s+(cup|tbsp|tsp|oz)\b)/i,'$1/$2').replace(/\s{2,}.*$/,'').replace(/\(([^)]*)$/,'$1').trim();
+  const m=sv.match(/^[^()]*(\([^)]*\))?/);sv=(m?m[0]:sv).replace(/^[^\w\d½¼¾]+/,'').slice(0,40).trim()}
+ if(!sv&&per100){r.serving=/ml/i.test(per100)?'100 ml':'100 g';r.per100=true}else r.serving=sv||'';
+ if(r.per100&&cal!=null){// EU tables list per 100 g first; keep only that column
+ }
+ for(const k of['p','c','f'])if(r[k]==null)r.miss.push(k);if(!r.serving)r.miss.push('serving');if(r.kcal==null)r.miss.push('kcal');
+ if(r.kcal!=null&&r.p!=null&&r.c!=null&&r.f!=null){const k=4*r.p+4*r.c+9*r.f;r.warn=Math.abs(k-r.kcal)>Math.max(20,r.kcal*0.15)}
+ return r}
+ic.bc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>';
+ic.lbl='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>';
+const scanRow=()=>`<div class="scr"><button class="ghost" data-act="scan:bc">${ic.bc}Scan barcode</button><button class="ghost" data-act="scan:lbl">${ic.lbl}Scan label</button></div>`;
+let SC=null,SCP=null,TW=null,NBD=null;
+try{if('BarcodeDetector' in window)NBD=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']})}catch{NBD=null}
+function scFile(id){let f=document.getElementById(id);if(!f){f=document.createElement('input');f.type='file';f.accept='image/*';f.id=id;f.hidden=true;document.body.appendChild(f);
+ f.addEventListener('change',()=>{const file=f.files&&f.files[0];f.value='';if(file)(id==='lblf'?scanLabel:scanBcPhoto)(file)})}return f}
+function scDraw(){let el=$('#scan');if(!SC){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='scan';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Scanner');document.body.appendChild(el)}
+ const s=SC;let h=`<div class="sch"><h3>${s.mode==='bc'?'Scan a barcode':'Scan a label'}</h3><button class="x" data-act="scanx" aria-label="Close scanner">×</button></div>`;
+ if(s.phase==='cam')h+=`<div class="scv"><video id="scvid" playsinline muted autoplay></video><div class="scf"></div></div>`;
+ if(s.phase!=='cam'||s.msg)h+=`<p class="scm" id="scm" role="status">${esc(s.msg||'')}</p>`;
+ if(s.phase==='busy')h+=s.prog!=null?`<div class="scbar"><i id="scbar" style="width:${Math.round(s.prog*100)}%"></i></div>`:'';
+ if(s.mode==='bc'&&s.phase!=='busy'){h+=`<div class="scb">${s.phase==='cam'?'':'<button class="pri" data-act="scan:bc">Use the camera</button>'}<button class="ghost" data-act="scanphoto">Use a photo instead</button>
+  <label class="f">Or type the number under the barcode<span class="row2"><input id="scnum" inputmode="numeric" autocomplete="off" maxlength="14" value="${esc(s.code||'')}" placeholder="041196910759"><button class="ghost" data-act="scannum">Look up</button></span></label>
+  ${s.alt?'<button class="ghost" data-act="scan:lbl">Scan the label instead</button><button class="ghost" data-act="scanself">Enter it myself</button>':''}
+  <p class="scn">Only the barcode number is sent, to Open Food Facts, a free food database.</p></div>`}
+ if(s.mode==='lbl'&&s.phase==='err')h+=`<div class="scb"><button class="pri" data-act="scan:lbl">Try another photo</button><button class="ghost" data-act="scanself">Enter it myself</button></div>`;
+ if(s.mode==='lbl'&&s.phase==='busy')h+=`<p class="scn">The photo stays on your phone.</p>`;
+ el.innerHTML=h;
+ if(s.phase==='cam'&&s.stream){const v=$('#scvid');v.srcObject=s.stream;const p=v.play();if(p&&p.catch)p.catch(()=>{})}}
+function scMsg(t){if(!SC)return;SC.msg=t;const m=$('#scm');if(m)m.textContent=t;else scDraw()}
+function scStopCam(){if(!SC)return;clearTimeout(SC.timer);if(SC.stream){SC.stream.getTracks().forEach(t=>t.stop());SC.stream=null}}
+function scStop(){scStopCam();SC=null;SCP=null;scDraw()}
+function scGray(src,sw,sh,max){const k=Math.min(1,max/Math.max(sw,sh)),w=Math.max(1,Math.round(sw*k)),h=Math.max(1,Math.round(sh*k)),c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,w,h);const d=x.getImageData(0,0,w,h),g=new Uint8Array(w*h);
+ for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=(d.data[j]*77+d.data[j+1]*150+d.data[j+2]*29)>>8;return{g,w,h,c,x,d}}
+function scImg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{ok(im);setTimeout(()=>URL.revokeObjectURL(u),2000)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('image'))};im.src=u})}
+async function scNative(src){if(!NBD)return null;try{const r=await NBD.detect(src),x=r.find(b=>codeOk(String(b.rawValue||'')));return x?String(x.rawValue):null}catch{return null}}
+async function scanBc(){scStop();SC={mode:'bc',phase:'busy',msg:'Starting the camera…'};scDraw();
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){SC.phase='pick';SC.msg="The live camera isn't available here. Use a photo of the barcode, or type its number.";scDraw();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  if(!SC||SC.mode!=='bc'){st.getTracks().forEach(t=>t.stop());return}
+  SC.stream=st;SC.phase='cam';SC.msg='Fill the box with the barcode. It reads on its own.';scDraw();SC.timer=setTimeout(scLoop,400)}
+ catch(e){if(!SC)return;SC.phase='pick';SC.msg=e&&e.name==='NotAllowedError'?'Lokcal isn’t allowed to use the camera. Use a photo instead, type the number, or allow the camera in your settings.':'The camera didn’t start. Use a photo of the barcode, or type its number.';scDraw()}}
+async function scLoop(){if(!SC||SC.phase!=='cam')return;const v=$('#scvid');
+ if(v&&v.readyState>=2&&v.videoWidth){let code=await scNative(v);if(!code&&SC&&SC.phase==='cam'){const{g,w,h}=scGray(v,v.videoWidth,v.videoHeight,960);code=decodeBars(g,w,h)}
+  if(code&&SC&&SC.phase==='cam'){try{navigator.vibrate&&navigator.vibrate(40)}catch{}scStopCam();bcLookup(code);return}}
+ if(SC&&SC.phase==='cam')SC.timer=setTimeout(scLoop,150)}
+async function scanBcPhoto(file){if(!SC||SC.mode!=='bc')SC={mode:'bc'};scStopCam();Object.assign(SC,{phase:'busy',msg:'Reading the barcode…',prog:null,alt:0});scDraw();
+ try{const im=await scImg(file);let code=await scNative(im);
+  for(const m of[1400,900,2200])if(!code){const{g,w,h}=scGray(im,im.naturalWidth,im.naturalHeight,m);code=decodeBars(g,w,h)}
+  if(!SC)return;if(code)bcLookup(code);else{SC.phase='pick';SC.msg='Couldn’t read that barcode. Get close enough that it fills most of the photo, keep it flat and sharp, or type the number.';scDraw()}}
+ catch{if(!SC)return;SC.phase='pick';SC.msg='Couldn’t open that photo. Try again.';scDraw()}}
+const OFFU='https://world.openfoodfacts.org/api/v2/product/',OFFF='?fields=product_name,product_name_en,generic_name,brands,serving_size,serving_quantity,serving_quantity_unit,nutriments';
+function bcVars(c){const v=[c];if(c.length===12)v.push('0'+c);if(c.length===13&&c[0]==='0')v.push(c.slice(1));const a=c.length===8&&upcE2A(c);if(a&&gtinOk(a))v.push(a,'0'+a);return v}
+async function bcLookup(code){code=String(code).replace(/\D/g,'');if(!SC)SC={mode:'bc'};SC.code=code;SC.alt=0;const vs=bcVars(code);
+ const mine=S.profile.foods.find(f=>f.bc&&bcVars(String(f.bc)).some(x=>vs.includes(x)));
+ if(mine){scStop();scPickMine(mine);return}
+ if(navigator.onLine===false){SC.phase='pick';SC.alt=1;SC.msg=`You're offline. Looking up ${code} needs internet. You can scan the label instead.`;scDraw();return}
+ SC.phase='busy';SC.msg=`Looking up ${code}…`;SC.prog=null;scDraw();let p=null;
+ try{for(const v of vs){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);let r;try{r=await fetch(OFFU+v+'.json'+OFFF,{signal:ctl.signal})}finally{clearTimeout(t)}
+   if(r.ok){const j=await r.json();if(j&&(j.status===1||j.status==='success')&&j.product){p=j.product;break}}}}
+ catch{if(!SC)return;SC.phase='pick';SC.alt=1;SC.msg='Couldn’t reach the food database. Check your connection and try again, or scan the label.';scDraw();return}
+ if(!SC)return;
+ if(!p){SC.phase='pick';SC.alt=1;SC.msg=`${code} isn't in the Open Food Facts database yet. Scan the nutrition label instead, or enter it yourself.`;scDraw();return}
+ scStop();scApply(offFood(p,code))}
+function offFood(p,code){const n=p.nutriments||{},num=k=>{const v=parseFloat(n[k]);return isFinite(v)&&v>=0?v:null};
+ let name=String(p.product_name||p.product_name_en||p.generic_name||'').trim();const br=String(p.brands||'').split(',')[0].trim();
+ if(br&&!name.toLowerCase().includes(br.toLowerCase()))name=name?`${name}, ${br}`:br;
+ const ej=num('energy_100g'),k100=num('energy-kcal_100g')??(ej!=null?ej/4.184:null),h={p:num('proteins_100g'),c:num('carbohydrates_100g'),f:num('fat_100g')},ks={p:num('proteins_serving'),c:num('carbohydrates_serving'),f:num('fat_serving')};
+ const sv=String(p.serving_size||'').trim().slice(0,60),sq=parseFloat(p.serving_quantity),su=String(p.serving_quantity_unit||'g').toLowerCase(),h1=Object.values(h).some(v=>v!=null),hs=Object.values(ks).some(v=>v!=null);
+ const o={name:name.slice(0,80),bc:code,src:'off'},put=(src,k)=>{for(const m of['p','c','f'])o[m]=src[m]==null?null:r1(src[m]*k)};
+ if(sq>0&&h1){put(h,sq/100);o.serving=sv||`${fmt(sq)} ${su}`;o.kcal=k100!=null?Math.round(k100*sq/100):null;if(su==='g')o.gPer=sq}
+ else if(hs){put(ks,1);o.serving=sv||'1 serving';o.kcal=num('energy-kcal_serving')}
+ else if(h1){put(h,1);o.serving='100 g';o.kcal=k100!=null?Math.round(k100):null;o.gPer=100}
+ else{o.serving=sv||'1 serving';o.p=o.c=o.f=null;o.none=true}
+ o.miss=['p','c','f'].filter(k=>o[k]==null);if(!o.name)o.miss.push('name');
+ const kk=o.miss.some(k=>k!=='name')?null:4*o.p+4*o.c+9*o.f;o.warn=o.kcal!=null&&kk!=null&&Math.abs(kk-o.kcal)>Math.max(20,o.kcal*0.15);return o}
+function loadJS(urls){return new Promise((ok,no)=>{const go=i=>{if(i>=urls.length)return no(new Error('load'));const s=document.createElement('script');s.src=urls[i];s.async=true;s.onload=()=>ok();s.onerror=()=>{s.remove();go(i+1)};document.head.appendChild(s)};go(0)})}
+async function ocrWorker(){if(TW)return TW;
+ if(!window.Tesseract)await loadJS(['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js','https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js']);
+ TW=await Tesseract.createWorker('eng',1,{logger:m=>{if(SCP&&m&&typeof m.progress==='number')SCP(m.status,m.progress)}});return TW}
+async function scanLabel(file){scStopCam();SC={mode:'lbl',phase:'busy',msg:TW?'Reading the label…':'Getting the label reader ready. The first time takes a little longer.',prog:TW?0:null};scDraw();
+ SCP=(st,p)=>{if(!SC||SC.mode!=='lbl'||SC.phase!=='busy')return;const rd=/recogni/i.test(st);if(rd&&SC.msg!=='Reading the label…'){SC.msg='Reading the label…';SC.prog=p;scDraw()}else if(rd){SC.prog=p;const b=$('#scbar');if(b)b.style.width=Math.round(p*100)+'%'}};
+ try{const im=await scImg(file),G=scGray(im,im.naturalWidth,im.naturalHeight,2000),{g,c,x,d}=G,hist=new Uint32Array(256);for(const v of g)hist[v]++;
+  let lo=0,hi=255,a=0;for(let i=0;i<256;i++){a+=hist[i];if(a>g.length*0.02){lo=i;break}}a=0;for(let i=255;i>=0;i--){a+=hist[i];if(a>g.length*0.02){hi=i;break}}
+  const sp=Math.max(1,hi-lo);for(let i=0,j=0;i<g.length;i++,j+=4){const v=Math.max(0,Math.min(255,(g[i]-lo)*255/sp));d.data[j]=d.data[j+1]=d.data[j+2]=v}x.putImageData(d,0,0);
+  const wk=await ocrWorker();if(!SC)return;const r=await wk.recognize(c);if(!SC)return;const L=parseLabel(r.data&&r.data.text||'');
+  if(L.p==null&&L.c==null&&L.f==null){SC.phase='err';SC.prog=null;SC.msg='Couldn’t find the nutrition numbers. Take the photo straight on, in good light, with the Nutrition Facts panel filling the frame.';scDraw();return}
+  const ps=L.serving?parseServing(L.serving):null;scStop();
+  scApply({name:'',serving:L.serving||'1 serving',p:L.p,c:L.c,f:L.f,kcal:L.kcal,warn:L.warn,src:'label',gPer:ps&&ps.gw||null,miss:['name',...L.miss.filter(k=>k!=='kcal')]})}
+ catch{if(!SC)return;SC.phase='err';SC.prog=null;SC.msg=navigator.onLine===false&&!TW?'The label reader downloads the first time you use it. Connect to the internet and try again.':'The label reader didn’t load. Try again in a moment.';scDraw()}}
+function scNote(f){return f.src==='off'?`From Open Food Facts (open data), barcode ${f.bc}. Check it against the package.${f.none?' No nutrition is listed for it yet, so scan or copy the label.':''}${f.warn?' The listed calories don’t match these numbers, so double-check them.':''}`
+ :`Read from the label. Check every number${f.miss.some(k=>k!=='name')?', especially the highlighted ones':''}, and give it a name.${f.warn?' The label’s calories don’t match these numbers, so look again.':''}`}
+function scApply(f){if(!SH)return;const note=scNote(f);
+ if(SH.kind==='recipe'){const ps=parseServing(f.serving||'');SH.mode='pick';SH.itab='custom';
+  const q3=+(+ps.q).toPrecision(3);SH.cust={name:f.name||'',bq:q3,bu:ps.u,gw:ps.gw||(f.gPer&&UNITS[ps.u].t!=='m'?f.gPer:''),p:f.p??'',c:f.c??'',f:f.f??'',q:q3,u:ps.u,note,miss:f.miss,bc:f.bc};renderSheet();$('#shc').scrollTop=0;return}
+ if(SH.kind==='pick'){SH.tab='custom';SH.pick=null;SH.est={name:f.name||'',serving:f.serving,p:f.p,c:f.c,f:f.f,note,miss:f.miss,bc:f.bc,gPer:f.gPer};renderSheet();$('#shc').scrollTop=0}}
+function scPickMine(fo){toast('Found in My foods');if(!SH)return;if(SH.kind==='recipe'){act('rim',fo.id);return}
+ if(SH.kind==='pick'){if(SH.save){SH.tab='custom';SH.est={...fo,note:'This barcode is already saved in My foods.',miss:[]};renderSheet();return}SH.tab='lib';SH.pick=fo;SH.q=1;renderSheet();$('#shc').scrollTop=0}}
+
 /* ---------- sheets ---------- */
 function openSheet(o){loadDB();SH=o;renderSheet();$('#sheet').hidden=false;const f=$('#shc input,#shc textarea');if(f&&matchMedia('(min-width:700px)').matches)f.focus()}
-function closeSheet(){SH=null;$('#sheet').hidden=true}
+function closeSheet(){if(SC)scStop();SH=null;$('#sheet').hidden=true}
 function renderSheet(){
  if(!SH)return;const s=SH;let h='';
  const top=t=>`<div class="shh"><h3>${esc(t)}</h3><button class="x" data-act="close" aria-label="Close">×</button></div>`;
@@ -1083,11 +1274,12 @@ function renderSheet(){
   if(s.tab==='lib'&&s.u&&DB.state==='ready')h+=uConf();
   else if(s.tab==='lib'){
    if(s.pick){const f=s.pick,m={p:f.p*s.q,c:f.c*s.q,f:f.f*s.q,a:(f.a||0)*s.q};h+=`<div class="conf"><b>${esc(f.name)}</b><span class="mu">${esc(f.serving)} per serving</span><div class="step"><button data-act="q:-0.25" aria-label="Less">−</button><output>${s.q} serv</output><button data-act="q:0.25" aria-label="More">+</button></div>${f.gPer?`<label class="f">Or weigh your portion<span class="inu"><input id="pgr" type="number" inputmode="decimal" min="0" step="any" placeholder="${fmt(f.gPer)} g is one serving"><i>g</i></span></label>`:''}<span id="pmac">${kc(m)} kcal · ${macLine(m)}</span><button class="pri" data-act="addpick">${s.off?'Log it':'Add to '+esc(s.slot.toLowerCase())}</button></div>`}
-   h+=`<input id="q" type="search" placeholder="Search foods, like chicken breast" aria-label="Search foods" value="${esc(s.query||'')}" autocomplete="off"><div class="flist" id="sfl">${results(s.query||'','pick')}</div><p class="note" style="margin-top:8px">USDA data: FoodData Central, public domain.</p>`;
+   h+=(s.pick?'':scanRow())+`<input id="q" type="search" placeholder="Search foods, like chicken breast" aria-label="Search foods" value="${esc(s.query||'')}" autocomplete="off"><div class="flist" id="sfl">${results(s.query||'','pick')}</div><p class="note" style="margin-top:8px">USDA data: FoodData Central, public domain.</p>`;
   }else if(s.tab==='custom'){
    const e=s.est||{};
-   h+=`<div class="form">${s.est?'<p class="note">Estimated by Claude. Check it against a label if you have one.</p>':''}<label class="f">Name<input id="cn" value="${esc(e.name||'')}" placeholder="Chicken burrito bowl"></label><label class="f">Serving<input id="cs" value="${esc(e.serving||'1 serving')}"></label>
-   <div class="g3"><label class="f">Protein g<input id="cp" type="number" inputmode="decimal" min="0" value="${e.p??''}"></label><label class="f">Carbs g<input id="cc" type="number" inputmode="decimal" min="0" value="${e.c??''}"></label><label class="f">Fat g<input id="cf" type="number" inputmode="decimal" min="0" value="${e.f??''}"></label></div>
+   const mc=k=>e.miss&&e.miss.includes(k)?' miss':'';
+   h+=scanRow()+`<div class="form">${s.est?`<p class="note">${esc(e.note||'Estimated by Claude. Check it against a label if you have one.')}</p>`:''}<label class="f${mc('name')}">Name<input id="cn" value="${esc(e.name||'')}" placeholder="Chicken burrito bowl"></label><label class="f${mc('serving')}">Serving<input id="cs" value="${esc(e.serving||'1 serving')}"></label>
+   <div class="g3"><label class="f${mc('p')}">Protein g<input id="cp" type="number" inputmode="decimal" min="0" value="${e.p??''}"></label><label class="f${mc('c')}">Carbs g<input id="cc" type="number" inputmode="decimal" min="0" value="${e.c??''}"></label><label class="f${mc('f')}">Fat g<input id="cf" type="number" inputmode="decimal" min="0" value="${e.f??''}"></label></div>
    ${s.save?'':`<label class="tog">Save to my foods<input id="csave" type="checkbox" ${s.off?'':'checked'}></label>`}<p class="err" id="cerr"></p><button class="pri" data-act="addcustom">${s.save?'Save to My foods':s.off?'Log it':'Add to '+esc(s.slot.toLowerCase())}</button></div>`;
   }else{
    h+=`<div class="form"><label class="f">What is it, and how much?<textarea id="ai" placeholder="Chipotle bowl: double chicken, white rice, fajita veggies, mild salsa, no cheese">${esc(s.aiText||'')}</textarea></label>
@@ -1209,6 +1401,11 @@ function act(a,arg){
  case'fdesc':openSheet({kind:'pick',save:true,tab:'ai',q:1});break;
  case'offadd':openSheet({kind:'pick',date:SEL,slot:'',off:true,tab:'lib',q:1});break;
  case'tab':SH.tab=arg;renderSheet();break;
+ case'scan':if(arg==='bc')scanBc();else{scStop();scFile('lblf').click()}break;
+ case'scanx':scStop();break;
+ case'scanphoto':scStopCam();scFile('bcf').click();break;
+ case'scannum':{const c=(($('#scnum')||{}).value||'').replace(/\D/g,'');if(!SC)break;SC.code=c;if(!codeOk(c))scMsg(c.length<8?'Type every digit under the barcode. Most have 12 or 13.':'That number doesn’t pass the barcode check. Check each digit.');else{scStopCam();bcLookup(c)}break}
+ case'scanself':scStop();if(SH&&SH.kind==='pick'){SH.tab='custom';renderSheet()}else if(SH&&SH.kind==='recipe'){SH.mode='pick';SH.itab='custom';renderSheet()}break;
  case'pick':SH.pick=S.profile.foods.find(f=>f.id===arg);SH.q=1;SH.pg=0;renderSheet();$('#shc').scrollTop=0;break;
  case'q':SH.q=Math.min(20,Math.max(.25,Math.round((SH.q+parseFloat(arg))*4)/4));renderSheet();break;
  case'addpick':{const f=SH.pick;if(f.gPer&&SH.pg>0){const k=SH.pg/f.gPer;addItem({name:f.name,serving:`${fmt(SH.pg)} g`,p:r1(f.p*k),c:r1(f.c*k),f:r1(f.f*k),a:r1((f.a||0)*k)},1)}else addItem(f,SH.q);break}
@@ -1223,7 +1420,7 @@ function act(a,arg){
   if(keep&&!S.profile.foods.some(o=>o.name===food.name&&o.serving===food.serving)){S.profile.foods.push({id:uid(),...food});saveProf()}
   if(SH.save){closeSheet();render();toast('Saved to My foods');return}
   addItem(food,gr?1:q);break}
- case'addcustom':{const f=readFood();if(!f)return;if(SH.save){S.profile.foods.push({id:uid(),...f});saveProf();closeSheet();render();toast('Saved to My foods');return}if($('#csave').checked){S.profile.foods.push({id:uid(),...f});saveProf()}addItem(f,1);break}
+ case'addcustom':{const f=readFood();if(!f)return;{const xb=SH.est||{};if(xb.bc)f.bc=xb.bc;if(xb.gPer&&f.serving===xb.serving)f.gPer=xb.gPer}if(SH.save){S.profile.foods.push({id:uid(),...f});saveProf();closeSheet();render();toast('Saved to My foods');return}if($('#csave').checked){S.profile.foods.push({id:uid(),...f});saveProf()}addItem(f,1);break}
  case'estimate':estimate();break;
  case'aicopy':{const t=$('#ai').value.trim();if(!t){$('#aierr').textContent='Describe the food first.';return}$('#aierr').textContent='';const p=aiPrompt(t);
   const show=()=>{const a=$('#aiprompt');a.hidden=false;a.value=p;a.focus();a.select();$('#aierr').textContent='Copy this text, then paste it into your AI app.'};
@@ -1304,7 +1501,7 @@ function act(a,arg){
   const l=custLine(c);if(!(l.b.q>0))return err('Enter the amount the label is for.');if(!(l.q>0))return err('Enter how much you used.');
   if(!isFinite(bFactor(l.b,l.q,l.u)))return err('Pick a unit like the label’s, or add the label weight to use grams.');
   const line=fillLine({id:SH.editId||uid(),...l,name:c.name.slice(0,60)});
-  if($('#isave')&&$('#isave').checked)S.profile.foods.push({id:uid(),name:line.name,serving:`${fq(l.b.q)} ${uName(l.b.u,l.b.q)}${l.b.gw&&UNITS[l.b.u].t!=='m'?` (${fmt(l.b.gw)} g)`:''}`,p:r1(l.per.p),c:r1(l.per.c),f:r1(l.per.f)});
+  if($('#isave')&&$('#isave').checked)S.profile.foods.push({id:uid(),...(SH.cust&&SH.cust.bc?{bc:SH.cust.bc}:{}),name:line.name,serving:`${fq(l.b.q)} ${uName(l.b.u,l.b.q)}${l.b.gw&&UNITS[l.b.u].t!=='m'?` (${fmt(l.b.gw)} g)`:''}`,p:r1(l.per.p),c:r1(l.per.c),f:r1(l.per.f)});
   const i=SH.r.ing.findIndex(x=>x.id===line.id);if(i>=0)SH.r.ing[i]=line;else SH.r.ing.push(line);
   SH.mode='list';SH.editId=null;SH.cust=null;renderSheet();break}
  case'riedit':{const l=SH.r.ing.find(x=>x.id===arg);if(!l)return;SH.editId=l.id;
@@ -1347,8 +1544,9 @@ function act(a,arg){
 }
 document.addEventListener('click',e=>{const ask=e.target.closest('a.ask');if(ask){const t=($('#ai')||{}).value;if(!t||!t.trim()){e.preventDefault();$('#aierr').textContent='Describe the food first.';return}ask.href=ask.dataset.base+encodeURIComponent(aiPrompt(t.trim()));$('#aierr').textContent='';return}
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const[a,...r]=b.dataset.act.split(':');act(a,r.join(':'))});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SH)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(SC){scStop();return}if(SH)closeSheet()}if(e.key==='Enter'&&e.target&&e.target.id==='scnum')act('scannum')});
 document.addEventListener('input',e=>{
+ {const lf=e.target.closest&&e.target.closest('.f.miss');if(lf)lf.classList.remove('miss')}
  const id=e.target.id;
  if(id==='rpn'&&SH&&SH.kind==='report'){S.profile.repName=e.target.value.slice(0,60);const[a,b]=repRange(SH);$('#rpv').innerHTML=repHTML(repData(a,b),S.profile.repName,SH.log!==false);return}
  if(e.target.dataset&&e.target.dataset.c&&SH&&SH.c&&e.target.type!=='checkbox'){SH.c[e.target.dataset.c]=e.target.value;updCalc()}
