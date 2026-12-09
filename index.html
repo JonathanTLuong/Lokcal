@@ -268,7 +268,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
 #scan{position:fixed;inset:0;z-index:90;background:#121212;color:#fff;display:flex;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));overflow:auto}
 #scan>*{width:100%;max-width:520px}#scan .sch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}#scan h3{margin:0;font-size:21px;color:#fff}#scan .x{background:rgba(255,255,255,.16);color:#fff}
 #scan .scv{position:relative;aspect-ratio:4/3;background:#000;border-radius:18px;overflow:hidden;flex:none}#scan video{width:100%;height:100%;object-fit:cover;display:block}
-#scan .scf{position:absolute;left:8%;right:8%;top:28%;bottom:28%;border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+#scan .scf{position:absolute;left:15%;right:15%;top:32%;bottom:32%;border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
 #scan .scf::after{content:'';position:absolute;left:6%;right:6%;top:50%;height:2px;background:#ff5a4e;animation:scl 1.4s ease-in-out infinite alternate}@keyframes scl{from{transform:translateY(-26px)}to{transform:translateY(26px)}}
 @media (prefers-reduced-motion:reduce){#scan .scf::after{animation:none}}
 #scan .scm{text-align:center;margin:16px 0;font-size:16px;line-height:1.45}#scan .scn{font-size:13px;opacity:.75;text-align:center;margin:4px 0 0}
@@ -1117,7 +1117,10 @@ function bTry(runs,i){const out=[];const LG=[['L',BL],['G',BG]],R=[['R',BL]];
    for(let j=0;j<6&&ok;j++){const o=i+3+j*4,x=bDig(runs.slice(o,o+4),LG);if(!x)ok=false;else{d+=x[0];p+=x[1];err+=x[2]}}
    if(ok)for(const ns of[0,1]){const pp=ns?p.replace(/[LG]/g,c=>c==='L'?'G':'L'):p,c=UPAR.indexOf(pp);if(c>=0){const e=ns+d+c;if(gtinOk(upcE2A(e)))out.push([e,err])}}}}
  return out}
-function bLine(v){const n=v.length;if(n<60)return[];
+function bSharp(v,s,k){const n=v.length,r=Math.ceil(s*2.5),w=[];let ws=0;for(let i=-r;i<=r;i++){const x=Math.exp(-i*i/(2*s*s));w.push(x);ws+=x}
+ const o=new Float32Array(n);for(let i=0;i<n;i++){let b=0;for(let j=-r;j<=r;j++){const t=Math.min(n-1,Math.max(0,i+j));b+=v[t]*w[j+r]}b/=ws;o[i]=Math.max(0,Math.min(255,v[i]+k*(v[i]-b)))}return o}
+function bLine(v){const r=bLine1(v);if(r.length)return r;for(const [s,k] of[[1.4,1.6],[2.4,2.2]]){const x=bLine1(bSharp(v,s,k));if(x.length)return x}return[]}
+function bLine1(v){const n=v.length;if(n<60)return[];
  // adaptive threshold from a running min/max
  const W=Math.max(15,n>>4|1),mn=new Float32Array(n),mx=new Float32Array(n);
  for(let i=0;i<n;i++){let a=255,b=0;for(let k=Math.max(0,i-W);k<=Math.min(n-1,i+W);k+=2){const x=v[k];if(x<a)a=x;if(x>b)b=x}mn[i]=a;mx[i]=b}
@@ -1138,6 +1141,19 @@ function decodeBars(g,w,h){
  const best=[...votes.entries()].sort((a,b)=>b[1].n-a[1].n||a[1].e-b[1].e);
  return best.length&&(best[0][1].n>=2||best[0][1].e<2.5)&&(best.length<2||best[0][1].n>best[1][1].n)?best[0][0]:null}
 /* ---------- nutrition label text -> numbers ---------- */
+const SVW=/^(cups?|c|tbsp|tbs|tsp|oz|fl|lbs?|g|grams?|ml|l|pieces?|pcs?|slices?|bars?|rolls?|cookies?|crackers?|chips?|pouch(es)?|packets?|packages?|pkgs?|containers?|cans?|bottles?|boxes?|bags?|scoops?|eggs?|links?|patties|patty|strips?|sticks?|wraps?|tortillas?|shells?|muffins?|bagels?|biscuits?|waffles?|pancakes?|servings?|portions?|cakes?|pies?|bowls?|cartons?|jars?|tubes?|squares?|wedges?|nuggets?|wings?|fillets?|breasts?|thighs?|sausages?|meatballs?|pretzels?|pops?|cones?|sandwich(es)?|burritos?|rounds?|sheets?|leaves|leaf|stalks?|spears?|cubes?|balls?|pods?|tablets?|capsules?|gummies|gummy|pieces|onz|each|ea|whole|medium|large|small|individual)$/i;
+const SVD=/^(dry|prepared|cooked|uncooked|raw|mix|chopped|sliced|shredded|packed|popped|unpopped|frozen|drained|diced|crumbled|cubed|ground|mashed|as|packaged|undrained|scoop|pieces?)$/i;
+function cleanServing(t){t=t.replace(/^[^\d½¼¾⅓⅔]*/,'');
+ const q=t.match(/^(\d+\s+\d\/\d|\d+\/\d+|\d*\.\d+|\d+|[½¼¾⅓⅔])/);if(!q)return'';let qs=q[1],rest=t.slice(q[0].length);
+ if(/^\d[17]\d$/.test(qs)&&/^\s*(cups?|c|tbsp|tsp|oz)\b/i.test(rest.replace(/^\s*t[bh]s?p/i,'tbsp')))qs=qs[0]+'/'+qs[2];
+ const words=[],toks=rest.trim().split(/\s+/);let i=0;
+ for(;i<toks.length&&words.length<3;i++){let w=toks[i].replace(/[.,:;]+$/,'');if(/^\(/.test(w))break;
+  w=w.replace(/^t[bh]s?p$/i,'tbsp').replace(/^[0O]z$/i,'oz').replace(/^m[lL]$/,'ml');
+  if(!words.length&&SVW.test(w))words.push(w.toLowerCase());else if(words.length&&(SVD.test(w)||words[words.length-1]==='fl'&&/^oz$/i.test(w)))words.push(w.toLowerCase());else if(!words.length&&/^[a-z]{3,}$/i.test(w)&&/[aeiouy]/i.test(w))words.push(w.toLowerCase());else break}
+ const after=toks.slice(i).join(' '),wt=after.match(/^\(?\s*(?:about\s+)?(\d+(?:\.\d+)?)\s*(g|9|ml|oz)\b/i)||after.match(/\(\s*(?:about\s+)?(\d+(?:\.\d+)?)\s*(g|9|ml|oz)\b/i);
+ let out=qs+(words.length?' '+words.join(' '):'');
+ if(wt){const u=wt[2].toLowerCase()==='9'?'g':wt[2].toLowerCase();out+=` (${wt[1]} ${u})`}
+ return out.trim()}
 function parseLabel(text){
  const raw=String(text).replace(/\r/g,''),lines=raw.split('\n').map(l=>l.replace(/[|]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
  const fx=s=>s.replace(/(?<=\d)[Oo]|[Oo](?=\d)/g,'0').replace(/(?<=\d)[lI]|[lI](?=\d)/g,'1').replace(/(?<=\d),(?=\d{1,2}\b)/g,'.').replace(/(^|[\s(<])[Oo](?=\s*m?g\b)/g,'$10');
@@ -1162,9 +1178,8 @@ function parseLabel(text){
  P.forEach((p,i)=>C.forEach((c,j)=>F.forEach((f,k)=>{const pen=(i+j+k)*8+dvp('f',f)+dvp('c',c);let sc=pen;if(cal!=null&&p!=null&&c!=null&&f!=null)sc+=Math.abs(4*p+4*c+9*f-cal);if(sc<bs){bs=sc;best=[p,c,f]}})));
  [r.p,r.c,r.f]=best;r.kcal=cal;
  // serving size
- let sv=find(/serv\w*\.?\s*size:?/i);const per100=lines.find(l=>/per\s*100\s*(g|9|ml)\b/i.test(fx(l)));
- if(sv){sv=fx(sv).trim().replace(/\(([^)/]*)\/[^)]*\)?/,'($1)').replace(/\((\d+(?:\.\d+)?)9\)/,'($1 g)').replace(/(\d)\s*(g|mL|ml)\b/g,(x,a,u)=>`${a} ${u.toLowerCase()}`).replace(/\b[0O]z\b/gi,'oz').replace(/\bt[bh]s?p\.?/gi,'tbsp').replace(/\btsp\.?/gi,'tsp').replace(/^(\d)[17](\d)(?=\s+(cup|tbsp|tsp|oz)\b)/i,'$1/$2').replace(/\s{2,}.*$/,'').replace(/\(([^)]*)$/,'$1').trim();
-  const m=sv.match(/^[^()]*(\([^)]*\))?/);sv=(m?m[0]:sv).replace(/^[^\w\d½¼¾]+/,'').slice(0,40).trim()}
+ let sv=find(/serv\w*\.?\s*s[i1l]ze\W*/i);const per100=lines.find(l=>/per\s*100\s*(g|9|ml)\b/i.test(fx(l)));
+ if(sv)sv=cleanServing(fx(sv));
  if(!sv&&per100){r.serving=/ml/i.test(per100)?'100 ml':'100 g';r.per100=true}else r.serving=sv||'';
  if(r.per100&&cal!=null){// EU tables list per 100 g first; keep only that column
  }
@@ -1195,19 +1210,22 @@ function scDraw(){let el=$('#scan');if(!SC){if(el)el.remove();return}
 function scMsg(t){if(!SC)return;SC.msg=t;const m=$('#scm');if(m)m.textContent=t;else scDraw()}
 function scStopCam(){if(!SC)return;clearTimeout(SC.timer);if(SC.stream){SC.stream.getTracks().forEach(t=>t.stop());SC.stream=null}}
 function scStop(){scStopCam();SC=null;SCP=null;scDraw()}
-function scGray(src,sw,sh,max){const k=Math.min(1,max/Math.max(sw,sh)),w=Math.max(1,Math.round(sw*k)),h=Math.max(1,Math.round(sh*k)),c=document.createElement('canvas');c.width=w;c.height=h;
- const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,w,h);const d=x.getImageData(0,0,w,h),g=new Uint8Array(w*h);
+function scGray(src,sw,sh,max,sx,sy){const k=Math.min(1,max/Math.max(sw,sh)),w=Math.max(1,Math.round(sw*k)),h=Math.max(1,Math.round(sh*k)),c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d',{willReadFrequently:true});if(sx!=null)x.drawImage(src,sx,sy,sw,sh,0,0,w,h);else x.drawImage(src,0,0,w,h);const d=x.getImageData(0,0,w,h),g=new Uint8Array(w*h);
  for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=(d.data[j]*77+d.data[j+1]*150+d.data[j+2]*29)>>8;return{g,w,h,c,x,d}}
 function scImg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{ok(im);setTimeout(()=>URL.revokeObjectURL(u),2000)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('image'))};im.src=u})}
 async function scNative(src){if(!NBD)return null;try{const r=await NBD.detect(src),x=r.find(b=>codeOk(String(b.rawValue||'')));return x?String(x.rawValue):null}catch{return null}}
 async function scanBc(){scStop();SC={mode:'bc',phase:'busy',msg:'Starting the camera…'};scDraw();
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){SC.phase='pick';SC.msg="The live camera isn't available here. Use a photo of the barcode, or type its number.";scDraw();return}
- try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+ try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+  try{const tr=st.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{},adv=[];if(cap.zoom&&cap.zoom.max>=1.6)adv.push({zoom:Math.min(cap.zoom.max,2)});if(cap.focusMode&&cap.focusMode.includes('continuous'))adv.push({focusMode:'continuous'});if(adv.length)await tr.applyConstraints({advanced:adv})}catch{}
   if(!SC||SC.mode!=='bc'){st.getTracks().forEach(t=>t.stop());return}
-  SC.stream=st;SC.phase='cam';SC.msg='Fill the box with the barcode. It reads on its own.';scDraw();SC.timer=setTimeout(scLoop,400)}
+  SC.stream=st;SC.phase='cam';SC.n=0;SC.t0=Date.now();SC.msg='Hold the phone about 6 inches (15 cm) away so the barcode looks sharp. It reads on its own.';scDraw();SC.timer=setTimeout(scLoop,400)}
  catch(e){if(!SC)return;SC.phase='pick';SC.msg=e&&e.name==='NotAllowedError'?'Lokcal isn’t allowed to use the camera. Use a photo instead, type the number, or allow the camera in your settings.':'The camera didn’t start. Use a photo of the barcode, or type its number.';scDraw()}}
 async function scLoop(){if(!SC||SC.phase!=='cam')return;const v=$('#scvid');
- if(v&&v.readyState>=2&&v.videoWidth){let code=await scNative(v);if(!code&&SC&&SC.phase==='cam'){const{g,w,h}=scGray(v,v.videoWidth,v.videoHeight,960);code=decodeBars(g,w,h)}
+ if(v&&v.readyState>=2&&v.videoWidth){let code=await scNative(v);if(!code&&SC&&SC.phase==='cam'){const W=v.videoWidth,H=v.videoHeight,odd=SC.n++%2;let r;
+   if(odd){const fx=W>H?0.7:0.9,fy=W>H?0.6:0.5,cw=Math.round(W*fx),ch=Math.round(H*fy);r=scGray(v,cw,ch,1600,(W-cw)>>1,(H-ch)>>1)}else r=scGray(v,W,H,1280);code=decodeBars(r.g,r.w,r.h)}
+  if(!code&&SC&&SC.phase==='cam'&&!SC.tip&&Date.now()-SC.t0>7000){SC.tip=1;scMsg('Still looking. Move back a little until the bars look sharp, and tilt to avoid glare. Or tap Use a photo instead, since your camera app focuses closer.')}
   if(code&&SC&&SC.phase==='cam'){try{navigator.vibrate&&navigator.vibrate(40)}catch{}scStopCam();bcLookup(code);return}}
  if(SC&&SC.phase==='cam')SC.timer=setTimeout(scLoop,150)}
 async function scanBcPhoto(file){if(!SC||SC.mode!=='bc')SC={mode:'bc'};scStopCam();Object.assign(SC,{phase:'busy',msg:'Reading the barcode…',prog:null,alt:0});scDraw();
