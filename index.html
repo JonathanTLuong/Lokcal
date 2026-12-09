@@ -941,6 +941,7 @@ function viewFoods(){
  const RS=S.profile.recipes||[];
  return `<div class="wrap"><section class="card"><h2>Recipes</h2><p class="lede">Build a dish from its ingredients. Each recipe is saved to My foods as one serving, so you can plan it like any other food.</p><div class="row"><button class="pri" style="flex:0 1 12em" data-act="recipe:new">+ New recipe</button></div>${RS.length?`<div class="flist" style="max-height:none">${RS.map(r=>{const ps=recPer(r,recTot(r));return `<button class="fo" data-act="recipe:${r.id}"><span><b>${esc(r.name)}</b><span>${(b=>b.unit==='serving'?`${r1(+r.servings)} serving${+r.servings===1?'':'s'}`:recNet(r)?`${fmt(recNet(r))} g batch`:'')(recBasis(r))} · ${r.ing.length} ingredient${r.ing.length===1?'':'s'} · per ${recBasis(r).unit} ${macLine(ps)}</span></span><span class="kc">${kc(ps)} kcal</span></button>`}).join('')}</div>`:''}</section><section class="card"><h2>${S.profile.foods.length} foods you plan with</h2><p class="lede">Search also covers about 12,600 foods from USDA FoodData Central. Tap a USDA result to keep it here with the portion you use. Starter foods use typical label values; edit them to match what you buy.</p>
  <div class="row"><input id="fq" type="search" placeholder="Search foods" aria-label="Search foods" autocomplete="off"><button class="pri" style="flex:0 1 10em" data-act="food:new">+ New food</button><button class="ghost" style="flex:0 1 11em" data-act="fdesc">${ic.spark}Describe a food</button></div>
+ <div class="scr" style="margin-top:10px"><button class="ghost" data-act="fscan:bc">${ic.bc}Scan barcode</button><button class="ghost" data-act="fscan:lbl">${ic.lbl}Scan label</button></div>
  <div class="flist" id="fl" style="max-height:none">${results('','manage')}</div></section></div>`;
 }
 function viewProg(){
@@ -1402,6 +1403,7 @@ function act(a,arg){
  case'offadd':openSheet({kind:'pick',date:SEL,slot:'',off:true,tab:'lib',q:1});break;
  case'tab':SH.tab=arg;renderSheet();break;
  case'scan':if(arg==='bc')scanBc();else{scStop();scFile('lblf').click()}break;
+ case'fscan':openSheet({kind:'pick',save:true,tab:'custom',q:1});if(arg==='bc')scanBc();else{scStop();scFile('lblf').click()}break;
  case'scanx':scStop();break;
  case'scanphoto':scStopCam();scFile('bcf').click();break;
  case'scannum':{const c=(($('#scnum')||{}).value||'').replace(/\D/g,'');if(!SC)break;SC.code=c;if(!codeOk(c))scMsg(c.length<8?'Type every digit under the barcode. Most have 12 or 13.':'That number doesn’t pass the barcode check. Check each digit.');else{scStopCam();bcLookup(c)}break}
