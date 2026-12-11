@@ -284,6 +284,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
 .wch{width:100%;height:auto;display:block;overflow:visible}.wch text{font-size:10px;fill:var(--mu)}
 .wls{margin-top:12px}.wls summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0}.wls table{margin-top:4px}.wls td{padding:6px 0}.wls .n{text-align:right}
 .wls button{background:none;border:0;color:var(--mu);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;min-height:36px;padding:0 0 0 12px}
+.conf .lk{background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.conf .pamt{width:100%;margin:10px 0 4px}.conf .pamt select{width:100%}
 .rpt{border:1px solid var(--ln);border-radius:14px;padding:16px;background:var(--bg);margin-top:4px}
 .rpt .rh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--ln);padding-bottom:8px}
 .rpt h4{margin:0;font-size:20px}.rpt .rs{font-size:13px;color:var(--mu)}.rpt .rt{font-size:13px;margin-top:8px}
@@ -666,8 +668,12 @@ function parseServing(lbl){const t=String(lbl||''),gm=t.match(/\((\d+(?:\.\d+)?)
  if(m){const u=normU(m[2]);if(u)return{q:parseQ(m[1]),u,gw:UNITS[u].t==='m'?null:(gm?+gm[1]:null)}}
  return{q:1,u:'srv',gw:gm?+gm[1]:null}}
 function unitOpts(b){const t=UNITS[b.u].t;let o=t==='c'?[b.u]:UORDER.filter(k=>UNITS[k].t===t);if(t!=='m'&&b.gw>0)o=o.concat(MASS);return o}
-function bFactor(b,q,u){if(!(q>0)||!(b.q>0))return 0;if(u===b.u)return q/b.q;const tu=UNITS[u].t,tb=UNITS[b.u].t;if(tu===tb&&tu!=='c')return q*UNITS[u].f/(b.q*UNITS[b.u].f);if(tu==='m'&&b.gw>0)return q*UNITS[u].f/b.gw;return NaN}
+function bFactor(b,q,u){if(!(q>0)||!(b.q>0))return 0;if(u===b.u)return q/b.q;if(u==='srv')return q;const tu=UNITS[u].t,tb=UNITS[b.u].t;if(tu===tb&&tu!=='c')return q*UNITS[u].f/(b.q*UNITS[b.u].f);if(tu==='m'&&b.gw>0)return q*UNITS[u].f/b.gw;return NaN}
 function uDens(por){for(const [lab,g] of por){const m=String(lab).match(UNITRE);if(m){const u=normU(m[2]);if(u&&UNITS[u].t==='v')return g/(parseQ(m[1])*UNITS[u].f)}}return null}
+const SIMD={};
+function simDens(f){const key=String(f[0]).split(',')[0].trim().toLowerCase();if(key in SIMD)return SIMD[key];const ds=[];
+ for(const g of DB.L)if(String(g[0]).split(',')[0].trim().toLowerCase()===key){const d=uDens(g[8]||[]);if(d)ds.push(d)}ds.sort((a,b)=>a-b);return SIMD[key]=ds.length?ds[ds.length>>1]:null}
+function fDens(f,por){const d=uDens(por);return d?{d,est:false}:(()=>{const x=simDens(f);return{d:x,est:!!x}})()}
 const realPor=por=>por.map((p,i)=>[p,i]).filter(([p])=>p[1]!==1&&!/^(100 g|1 oz)$/.test(p[0]));
 function uOpts(l){return realPor(l.por).map(([p,i])=>['p:'+i,plab(p)]).concat(MASS.map(k=>[k,UNITS[k].l]),l.dens?VOL.map(k=>[k,UNITS[k].l]):[])}
 function uPerUnit(l,u){if(String(u).startsWith('p:'))return l.por[+u.slice(2)][1];const U=UNITS[u];return U.t==='m'?U.f:U.f*(l.dens||0)}
@@ -746,12 +752,16 @@ function results(q,mode){
  if(!ids.length)h+='<p class="empty">Try fewer or simpler words, like "chicken breast" or "oats". Or add it under Custom.</p>';
  return h;
 }
-function umac(){const u=SH.u,f=DB.L[u.i],p=uPortions(f)[u.pi],g=p[1]*u.q,m=per(f,g);return `${fmt(g)} g · <b>${kc(m)} kcal</b> · ${macLine(m)}`}
+function uL(){const u=SH.u,f=DB.L[u.i],por=uPortions(f),D=fDens(f,por);return{src:'u',por,dens:D.d,dEst:D.est,q:u.q,u:u.u}}
+function uGrams(){const l=uL();return l.q*uPerUnit(l,l.u)}
+function uLabel(){const l=uL(),u=l.u;if(String(u).startsWith('p:')){const p=l.por[+u.slice(2)];return l.q===1?plab(p):`${fq(l.q)} × ${plab(p)}`}return `${fq(l.q)} ${uName(u,l.q)}`}
+function umac(){const f=DB.L[SH.u.i],g=uGrams();if(!(g>0))return'Enter an amount';const m=per(f,g);return `${fmt(g)} g · <b>${kc(m)} kcal</b> · ${macLine(m)}`}
+function uStart(i){const f=DB.L[i],por=uPortions(f),r=realPor(por);return r.length?{i,u:'p:'+r[0][1],q:1,keep:false}:{i,u:'g',q:100,keep:false}}
 function uConf(){
  const s=SH,f=DB.L[s.u.i],ps=uPortions(f);
  return `<div class="conf"><b>${esc(f[0])}</b><span class="mu">${esc(DB.cats[f[1]]||'')} · USDA, values per your amount</span>
- <div class="g2"><label class="f">Portion<select id="upor">${ps.map((x,j)=>`<option value="${j}" ${j===s.u.pi?'selected':''}>${esc(plab(x))}</option>`).join('')}</select></label><label class="f">${ps[s.u.pi][1]===1?'Grams':'How many'}<input id="uq" type="number" inputmode="decimal" min="0" step="any" value="${s.u.q}"></label></div>
- <span id="umac">${umac()}</span>
+ <div class="g2"><label class="f">How much<input id="uq" type="number" inputmode="decimal" min="0" step="any" value="${fq(s.u.q)}"></label><label class="f">Unit${unitSel('uu',uOpts(uL()),s.u.u)}</label></div>
+ <span id="umac">${umac()}</span>${uL().dEst?'<span class="mu" style="font-size:13px">Cup and spoon amounts are estimated from similar foods.</span>':''}
  ${s.save?'':`<label class="tog">Keep in My foods for next time<input id="ukeep" type="checkbox" ${s.u.keep?'checked':''}></label>`}
  <button class="pri" data-act="uadd">${s.save?'Save to My foods':s.off?'Log it':'Add to '+esc(s.slot.toLowerCase())}</button><button class="ghost" data-act="uback">Back to results</button></div>`;
 }
@@ -1334,10 +1344,50 @@ function scNote(f){return f.src==='off'?`From Open Food Facts (open data), barco
 function scApply(f){if(!SH)return;const note=scNote(f);
  if(SH.kind==='recipe'){const ps=parseServing(f.serving||'');SH.mode='pick';SH.itab='custom';
   const q3=+(+ps.q).toPrecision(3);SH.cust={name:f.name||'',bq:q3,bu:ps.u,gw:ps.gw||(f.gPer&&UNITS[ps.u].t!=='m'?f.gPer:''),p:f.p??'',c:f.c??'',f:f.f??'',q:q3,u:ps.u,note,miss:f.miss,bc:f.bc};renderSheet();$('#shc').scrollTop=0;return}
- if(SH.kind==='pick'){SH.tab='custom';SH.pick=null;SH.est={name:f.name||'',serving:f.serving,p:f.p,c:f.c,f:f.f,note,miss:f.miss,bc:f.bc,gPer:f.gPer};renderSheet();$('#shc').scrollTop=0}}
+ if(SH.kind==='pick'){SH.tab='custom';SH.pick=null;SH.lc=null;SH.est={name:f.name||'',serving:f.serving,p:f.p,c:f.c,f:f.f,note,miss:f.miss,bc:f.bc,gPer:f.gPer};renderSheet();$('#shc').scrollTop=0}}
 function scPickMine(fo){toast('Found in My foods');if(!SH)return;if(SH.kind==='recipe'){act('rim',fo.id);return}
- if(SH.kind==='pick'){if(SH.save){SH.tab='custom';SH.est={...fo,note:'This barcode is already saved in My foods.',miss:[]};renderSheet();return}SH.tab='lib';SH.pick=fo;SH.q=1;renderSheet();$('#shc').scrollTop=0}}
+ if(SH.kind==='pick'){if(SH.save){SH.tab='custom';SH.est={...fo,note:'This barcode is already saved in My foods.',miss:[]};renderSheet();return}SH.tab='lib';pickInit(fo);renderSheet();$('#shc').scrollTop=0}}
 
+function macOver(p,c,f,grams){const t=(+p||0)+(+c||0)+(+f||0);return grams>0&&t>grams*1.05+0.5?t:0}
+const overMsg=(t,g)=>`That's ${fmt(t)} g of protein, carbs and fat in ${fmt(g)} g of food, which isn't possible. Check the amount the nutrition is for.`;
+function lcFrom(e){if(!e)return{src:null,name:'',bq:1,bu:'srv',gw:'',p:'',c:'',f:'',q:1,u:'srv'};const b=parseServing(e.serving||''),gw=b.gw||(UNITS[b.u].t!=='m'&&e.gPer>0?e.gPer:''),bq=+(+b.q).toPrecision(3);
+ return{src:e,name:e.name||'',bq,bu:b.u,gw:gw||'',p:e.p??'',c:e.c??'',f:e.f??'',a:e.a||0,q:bq,u:b.u,note:e.note,miss:e.miss,bc:e.bc,sv:e.serving,sv0:`${bq}|${b.u}|${gw||''}`}}
+function lcServing(c){const bq=parseFloat(c.bq),bu=c.bu||'srv',gw=parseFloat(c.gw)>0?+c.gw:null;if(c.sv&&c.sv0===`${bq}|${bu}|${gw||''}`)return c.sv;return `${fq(bq)} ${uName(bu,bq)}${gw&&UNITS[bu].t!=='m'?` (${fmt(gw)} g)`:''}`}
+function lcLine(c){const l=custLine(c);l.per.a=+c.a||0;l.serving=lcServing(c);return l}
+function lcOpts(c){const bu=c.bu||'srv',b={q:1,u:bu,gw:parseFloat(c.gw)>0?+c.gw:null},o=bu==='srv'?[]:['srv'];for(const k of unitOpts(b))if(!o.includes(k))o.push(k);return o}
+function lcMac(){const c=SH.lc,l=lcLine(c);if(!(l.b.q>0))return'Enter the amount the nutrition is for.';if(!(l.q>0))return'Enter how much you’re having.';const r=lineCalc(l);
+ return r.bad?'<span style="color:var(--pc)">Pick a unit like the label’s, or add what that amount weighs to use grams.</span>':`You’re having ${esc(r.label)}${r.grams&&UNITS[l.u].t!=='m'?` (${fmt(r.grams)} g)`:''} · <b>${kc(r.m)} kcal</b> · ${macLine(r.m)}`}
+function lcForm(s){if(!s.lc||s.lc.src!==(s.est||null))s.lc=lcFrom(s.est||null);const c=s.lc,bu=c.bu||'srv',opts=lcOpts(c),u=opts.includes(c.u)?c.u:bu;c.u=u;
+ const mc=k=>c.miss&&c.miss.includes(k)?' miss':'',all=UORDER.map(k=>[k,uLab(k)]);
+ return `<div class="form">${s.est?`<p class="note">${esc(c.note||'Estimated by Claude. Check it against a label if you have one.')}</p>`:''}<label class="f${mc('name')}">Name<input id="cn" value="${esc(c.name||'')}" placeholder="Chicken burrito bowl"></label>
+ <p class="grp" style="margin:4px 0 0">The macros below are for this amount</p>
+ <div class="g2"><label class="f${mc('serving')}">Amount<input id="cbq" type="number" inputmode="decimal" min="0" step="any" value="${esc(c.bq??1)}"></label><label class="f">Unit${unitSel('cbu',all,bu)}</label></div>
+ ${UNITS[bu].t!=='m'?`<label class="f">That amount weighs (optional)<span class="inu"><input id="cgw" type="number" inputmode="decimal" min="0" step="any" value="${esc(c.gw??'')}" placeholder="From the label, e.g. 240"><i>g</i></span></label>`:''}
+ <div class="g3"><label class="f${mc('p')}">Protein g<input id="cp" type="number" inputmode="decimal" min="0" value="${esc(c.p??'')}"></label><label class="f${mc('c')}">Carbs g<input id="cc" type="number" inputmode="decimal" min="0" value="${esc(c.c??'')}"></label><label class="f${mc('f')}">Fat g<input id="cf" type="number" inputmode="decimal" min="0" value="${esc(c.f??'')}"></label></div>
+ ${s.save?'':`<p class="grp" style="margin:4px 0 0">How much you’re having</p>
+ <div class="g2"><label class="f">Amount<input id="cq" type="number" inputmode="decimal" min="0" step="any" value="${esc(c.q??1)}"></label><label class="f">Unit${unitSel('cu',opts.map(k=>[k,uLab(k)]),u)}</label></div>
+ <p class="note" id="cmac" style="margin:0">${lcMac()}</p><label class="tog">Save to my foods<input id="csave" type="checkbox"></label>`}
+ <p class="err" id="cerr"></p><button class="pri" data-act="addcustom">${s.save?'Save to My foods':s.off?'Log it':'Add to '+esc(s.slot.toLowerCase())}</button></div>`}
+/* ---------- picking a saved food: amount + unit ---------- */
+function pBasis(f){const b=parseServing(f.serving||'');if(f.gPer>0&&UNITS[b.u].t!=='m'&&!(b.gw>0))b.gw=f.gPer;return b}
+function pG(f){const b=pBasis(f);return UNITS[b.u].t==='m'?b.q*UNITS[b.u].f:b.gw>0?b.gw:null}
+function pDens(f){if(f.dens>0)return f.dens;const b=pBasis(f);return UNITS[b.u].t==='v'&&b.gw>0?b.gw/(b.q*UNITS[b.u].f):null}
+const uLab=k=>k==='srv'?'servings':UNITS[k].pl||UNITS[k].l;
+function pOpts(f){const b=pBasis(f),G=pG(f),o=[['srv','servings']],add=(k,l)=>{if(!o.some(x=>x[0]===k))o.push([k,l])};
+ if(G)(f.por||[]).forEach((p,i)=>add('p:'+i,plab(p)));
+ unitOpts(b).forEach(k=>add(k,uLab(k)));
+ if(G){MASS.forEach(k=>add(k,uLab(k)));if(pDens(f)||UNITS[b.u].t==='v')VOL.forEach(k=>add(k,uLab(k)))}
+ return o}
+function pFactor(f,q,u){if(u==='srv')return q;const G=pG(f);
+ if(String(u).startsWith('p:')){const p=(f.por||[])[+u.slice(2)];return p&&G?q*p[1]/G:NaN}
+ const k=bFactor(pBasis(f),q,u);if(isFinite(k))return k;
+ const D=pDens(f);if(UNITS[u].t==='v'&&D&&G)return q*UNITS[u].f*D/G;return NaN}
+function pGrams(f,k){const G=pG(f);return G?k*G:null}
+function pLabel(f,q,u){if(u==='srv')return null;if(String(u).startsWith('p:')){const p=f.por[+u.slice(2)];return q===1?plab(p):`${fq(q)} × ${plab(p)}`}return `${fq(q)} ${uName(u,q)}`}
+function pickInit(fo){SH.pick=fo;SH.pg=0;const b=pBasis(fo);if(UNITS[b.u].t!=='c'){SH.pu=b.u;SH.q=b.q}else{SH.pu='srv';SH.q=1}}
+function pMac(){const f=SH.pick,k=pFactor(f,SH.q,SH.pu);if(!(k>0)||!isFinite(k))return'Enter an amount';const m={p:f.p*k,c:f.c*k,f:f.f*k,a:(f.a||0)*k},g=pGrams(f,k);
+ const eq=[SH.pu!=='srv'?`${fq(k)} ${k===1?'serving':'servings'}`:'',g&&!(UNITS[SH.pu]&&UNITS[SH.pu].t==='m')?`${fmt(g)} g`:''].filter(Boolean).join(' · ');
+ return `${eq?eq+' · ':''}${kc(m)} kcal · ${macLine(m)}`}
 /* ---------- sheets ---------- */
 function openSheet(o){loadDB();SH=o;renderSheet();$('#sheet').hidden=false;const f=$('#shc input,#shc textarea');if(f&&matchMedia('(min-width:700px)').matches)f.focus()}
 function closeSheet(){if(SC)scStop();SH=null;$('#sheet').hidden=true}
@@ -1349,14 +1399,10 @@ function renderSheet(){
   h=top(s.save?'Save to My foods':s.off?'Log off plan':`Add to ${s.slot}`)+(s.save&&s.u?'':`<div class="tabs">${tabs.map(k=>`<button data-act="tab:${k}" class="${s.tab===k?'on':''}">${{lib:'Search',custom:'Custom',ai:'Describe it'}[k]}</button>`).join('')}</div>`);
   if(s.tab==='lib'&&s.u&&DB.state==='ready')h+=uConf();
   else if(s.tab==='lib'){
-   if(s.pick){const f=s.pick,m={p:f.p*s.q,c:f.c*s.q,f:f.f*s.q,a:(f.a||0)*s.q};h+=`<div class="conf"><b>${esc(f.name)}</b><span class="mu">${esc(f.serving)} per serving</span><div class="step"><button data-act="q:-0.25" aria-label="Less">−</button><output>${s.q} serv</output><button data-act="q:0.25" aria-label="More">+</button></div>${f.gPer?`<label class="f">Or weigh your portion<span class="inu"><input id="pgr" type="number" inputmode="decimal" min="0" step="any" placeholder="${fmt(f.gPer)} g is one serving"><i>g</i></span></label>`:''}<span id="pmac">${kc(m)} kcal · ${macLine(m)}</span><button class="pri" data-act="addpick">${s.off?'Log it':'Add to '+esc(s.slot.toLowerCase())}</button></div>`}
+   if(s.pick){const f=s.pick;h+=`<div class="conf"><b>${esc(f.name)}</b><span class="mu">Saved serving: ${esc(f.serving)}</span><div class="g2 pamt"><label class="f">How much<input id="pq" type="number" inputmode="decimal" min="0" step="any" value="${fq(s.q)}"></label><label class="f">Unit${unitSel('pu',pOpts(f),s.pu||'srv')}</label></div><span id="pmac">${pMac()}</span>${(()=>{const G=pG(f),ov=macOver(f.p,f.c,f.f,G);return ov?`<p class="err" style="margin:0">This food says ${fmt(ov)} g of protein, carbs and fat in ${fmt(G)} g, so its saved serving is probably wrong. <button class="lk" data-act="food:${f.id}">Fix this food</button></p>`:''})()}${f.dEst?'<span class="mu" style="font-size:13px">Cup and spoon amounts are estimated from similar foods.</span>':''}<button class="pri" data-act="addpick">${s.off?'Log it':'Add to '+esc(s.slot.toLowerCase())}</button></div>`}
    h+=(s.pick?'':scanRow())+`<input id="q" type="search" placeholder="Search foods, like chicken breast" aria-label="Search foods" value="${esc(s.query||'')}" autocomplete="off"><div class="flist" id="sfl">${results(s.query||'','pick')}</div><p class="note" style="margin-top:8px">USDA data: FoodData Central, public domain.</p>`;
   }else if(s.tab==='custom'){
-   const e=s.est||{};
-   const mc=k=>e.miss&&e.miss.includes(k)?' miss':'';
-   h+=scanRow()+`<div class="form">${s.est?`<p class="note">${esc(e.note||'Estimated by Claude. Check it against a label if you have one.')}</p>`:''}<label class="f${mc('name')}">Name<input id="cn" value="${esc(e.name||'')}" placeholder="Chicken burrito bowl"></label><label class="f${mc('serving')}">Serving<input id="cs" value="${esc(e.serving||'1 serving')}"></label>
-   <div class="g3"><label class="f${mc('p')}">Protein g<input id="cp" type="number" inputmode="decimal" min="0" value="${e.p??''}"></label><label class="f${mc('c')}">Carbs g<input id="cc" type="number" inputmode="decimal" min="0" value="${e.c??''}"></label><label class="f${mc('f')}">Fat g<input id="cf" type="number" inputmode="decimal" min="0" value="${e.f??''}"></label></div>
-   ${s.save?'':`<label class="tog">Save to my foods<input id="csave" type="checkbox" ${s.off?'':'checked'}></label>`}<p class="err" id="cerr"></p><button class="pri" data-act="addcustom">${s.save?'Save to My foods':s.off?'Log it':'Add to '+esc(s.slot.toLowerCase())}</button></div>`;
+   h+=scanRow()+lcForm(s);
   }else{
    h+=`<div class="form"><label class="f">What is it, and how much?<textarea id="ai" placeholder="Chipotle bowl: double chicken, white rice, fajita veggies, mild salsa, no cheese">${esc(s.aiText||'')}</textarea></label>
    ${AI?`<button class="pri" data-act="estimate">${ic.spark}Estimate with Claude</button><p class="note" id="aist">Claude fills in the macros for you to check.</p>`:`<a class="pri ask" href="https://claude.ai/new" data-base="https://claude.ai/new?q=" target="_blank" rel="noopener">${ic.spark}Estimate with Claude</a><p class="note" id="aist">Opens Claude with the question ready to send. Copy Claude's answer, come back and paste it below.</p>`}
@@ -1425,6 +1471,7 @@ function readFood(){
  const f={name:v('#cn').slice(0,80),serving:v('#cs').slice(0,60)||'1 serving',p:num('#cp'),c:num('#cc'),f:num('#cf')};
  if(!f.name){$('#cerr').textContent='Give it a name.';return null}
  if([f.p,f.c,f.f].some(isNaN)){$('#cerr').textContent='Enter protein, carbs and fat in grams (0 is fine).';return null}
+ {const G=pG(f),ov=macOver(f.p,f.c,f.f,G);if(ov){$('#cerr').textContent=overMsg(ov,G);return null}}
  return f;
 }
 function addItem(f,q){
@@ -1487,21 +1534,32 @@ function act(a,arg){
  case'scanphoto':scStopCam();scFile('bcf').click();break;
  case'scannum':{const c=(($('#scnum')||{}).value||'').replace(/\D/g,'');if(!SC)break;SC.code=c;if(!codeOk(c))scMsg(c.length<8?'Type every digit under the barcode. Most have 12 or 13.':'That number doesn’t pass the barcode check. Check each digit.');else{scStopCam();bcLookup(c)}break}
  case'scanself':scStop();if(SH&&SH.kind==='pick'){SH.tab='custom';renderSheet()}else if(SH&&SH.kind==='recipe'){SH.mode='pick';SH.itab='custom';renderSheet()}break;
- case'pick':SH.pick=S.profile.foods.find(f=>f.id===arg);SH.q=1;SH.pg=0;renderSheet();$('#shc').scrollTop=0;break;
+ case'pick':pickInit(S.profile.foods.find(f=>f.id===arg));renderSheet();$('#shc').scrollTop=0;break;
  case'q':SH.q=Math.min(20,Math.max(.25,Math.round((SH.q+parseFloat(arg))*4)/4));renderSheet();break;
- case'addpick':{const f=SH.pick;if(f.gPer&&SH.pg>0){const k=SH.pg/f.gPer;addItem({name:f.name,serving:`${fmt(SH.pg)} g`,p:r1(f.p*k),c:r1(f.c*k),f:r1(f.f*k),a:r1((f.a||0)*k)},1)}else addItem(f,SH.q);break}
- case'upick':SH.u={i:+arg,pi:0,q:1,keep:true};renderSheet();$('#shc').scrollTop=0;break;
- case'usave':openSheet({kind:'pick',save:true,tab:'lib',u:{i:+arg,pi:0,q:1}});break;
+ case'addpick':{const f=SH.pick,u=SH.pu||'srv',q=SH.q;if(!(q>0)){toast('Enter an amount');return}
+  if(u==='srv'){addItem(f,q);break}
+  const k=pFactor(f,q,u);if(!(k>0)||!isFinite(k)){toast("That unit doesn't work for this food");return}
+  addItem({name:f.name,serving:pLabel(f,q,u),p:r1(f.p*k),c:r1(f.c*k),f:r1(f.f*k),a:r1((f.a||0)*k)},1);break}
+ case'upick':SH.u=uStart(+arg);renderSheet();$('#shc').scrollTop=0;break;
+ case'usave':openSheet({kind:'pick',save:true,tab:'lib',u:uStart(+arg)});break;
  case'uback':if(SH.save)closeSheet();else{SH.u=null;renderSheet()}break;
  case'dbretry':loadDB();break;
- case'uadd':{const f=DB.L[SH.u.i],p=uPortions(f)[SH.u.pi],q=SH.u.q;if(!(q>0)){toast('Enter an amount');return}
-  const gr=p[1]===1,g=gr?q:p[1],m=per(f,g);
-  const food={name:f[0],serving:gr?`${r1(q)} g`:plab(p),p:r1(m.p),c:r1(m.c),f:r1(m.f),a:r1(m.a)};
+ case'uadd':{const f=DB.L[SH.u.i],g=uGrams();if(!(g>0)){toast('Enter an amount');return}
+  const m=per(f,g),l=uL(),food={name:f[0],serving:uLabel(),p:r1(m.p),c:r1(m.c),f:r1(m.f),a:r1(m.a)};
   const keep=SH.save||($('#ukeep')&&$('#ukeep').checked);
-  if(keep&&!S.profile.foods.some(o=>o.name===food.name&&o.serving===food.serving)){S.profile.foods.push({id:uid(),...food});saveProf()}
+  if(keep&&!S.profile.foods.some(o=>o.name===food.name&&o.serving===food.serving)){S.profile.foods.push({id:uid(),...food,gPer:r1(g),por:realPor(l.por).map(([p])=>[p[0],p[1]]),...(l.dens?{dens:+l.dens.toFixed(4),...(l.dEst?{dEst:1}:{})}:{})});saveProf()}
   if(SH.save){closeSheet();render();toast('Saved to My foods');return}
-  addItem(food,gr?1:q);break}
- case'addcustom':{const f=readFood();if(!f)return;{const xb=SH.est||{};if(xb.bc)f.bc=xb.bc;if(xb.gPer&&f.serving===xb.serving)f.gPer=xb.gPer}if(SH.save){S.profile.foods.push({id:uid(),...f});saveProf();closeSheet();render();toast('Saved to My foods');return}if($('#csave').checked){S.profile.foods.push({id:uid(),...f});saveProf()}addItem(f,1);break}
+  addItem(food,1);break}
+ case'addcustom':{const c=SH.lc,er=t=>{const x=$('#cerr');if(x)x.textContent=t};if(!c)return;
+  const name=String(c.name||'').trim();if(!name)return er('Give it a name.');
+  const bq=parseFloat(c.bq);if(!(bq>0))return er('Enter the amount the nutrition is for.');
+  if([c.p,c.c,c.f].every(v=>v===''||v==null))return er('Enter protein, carbs and fat. Use 0 for none.');
+  const bu=c.bu||'srv',gw=parseFloat(c.gw)>0?+c.gw:null,serving=lcServing(c),G=UNITS[bu].t==='m'?bq*UNITS[bu].f:gw,ov=macOver(c.p,c.c,c.f,G);if(ov)return er(overMsg(ov,G));
+  const food={name,serving,p:r1(+c.p||0),c:r1(+c.c||0),f:r1(+c.f||0),...(+c.a?{a:r1(+c.a)}:{}),...(gw?{gPer:gw}:UNITS[bu].t==='m'?{gPer:r1(bq*UNITS[bu].f)}:{}),...(c.bc?{bc:c.bc}:{})};
+  if(SH.save){S.profile.foods.push({id:uid(),...food});saveProf();closeSheet();render();toast('Saved to My foods');return}
+  const r=lineCalc(lcLine(c));if(!(parseFloat(c.q)>0))return er('Enter how much you’re having.');if(r.bad)return er('That unit doesn’t work with the label amount. Pick another unit, or add what that amount weighs.');
+  if($('#csave')&&$('#csave').checked){S.profile.foods.push({id:uid(),...food});saveProf()}
+  addItem({name,serving:r.label,p:r1(r.m.p),c:r1(r.m.c),f:r1(r.m.f),a:r1(r.m.a||0)},1);break}
  case'estimate':estimate();break;
  case'aicopy':{const t=$('#ai').value.trim();if(!t){$('#aierr').textContent='Describe the food first.';return}$('#aierr').textContent='';const p=aiPrompt(t);
   const show=()=>{const a=$('#aiprompt');a.hidden=false;a.value=p;a.focus();a.select();$('#aierr').textContent='Copy this text, then paste it into your AI app.'};
@@ -1570,7 +1628,7 @@ function act(a,arg){
  case'riadd0':SH.mode='pick';SH.itab='lib';SH.query='';SH.editId=null;SH.cust=null;renderSheet();$('#shc').scrollTop=0;break;
  case'ritab':SH.itab=arg;renderSheet();break;
  case'rback':SH.mode=SH.mode==='amt'&&!SH.editId?'pick':'list';SH.editId=SH.mode==='list'?null:SH.editId;renderSheet();$('#shc').scrollTop=0;break;
- case'riu':{const f=DB.L[+arg],por=uPortions(f),hasP=realPor(por).length;SH.ing={src:'u',name:f[0],per100:{p:f[4],c:f[5],f:f[6],a:f[7]},por,dens:uDens(por),q:hasP?1:100,u:hasP?'p:'+realPor(por)[0][1]:'g'};SH.mode='amt';renderSheet();$('#shc').scrollTop=0;break}
+ case'riu':{const f=DB.L[+arg],por=uPortions(f),hasP=realPor(por).length;SH.ing={src:'u',name:f[0],per100:{p:f[4],c:f[5],f:f[6],a:f[7]},por,dens:fDens(f,por).d,dEst:fDens(f,por).est,q:hasP?1:100,u:hasP?'p:'+realPor(por)[0][1]:'g'};SH.mode='amt';renderSheet();$('#shc').scrollTop=0;break}
  case'rim':{const f=S.profile.foods.find(x=>x.id===arg);if(!f)return;const b=f.gPer?{q:1,u:'srv',gw:f.gPer}:parseServing(f.serving);SH.ing={src:'my',name:f.name,serving:f.serving,per:{p:f.p,c:f.c,f:f.f,a:f.a||0},b,q:b.q,u:b.u};SH.mode='amt';renderSheet();$('#shc').scrollTop=0;break}
  case'riadd':{const g=SH.ing;if(!(g.q>0)){toast('Enter an amount');return}
   const line=fillLine({id:SH.editId||uid(),src:g.src,name:g.name,q:g.q,u:g.u,...(g.src==='u'?{per100:g.per100,por:g.por,dens:g.dens}:{per:g.per,serving:g.serving,b:g.b})});
@@ -1627,6 +1685,8 @@ document.addEventListener('click',e=>{const ask=e.target.closest('a.ask');if(ask
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const[a,...r]=b.dataset.act.split(':');act(a,r.join(':'))});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='wv'){act('wsave');return}if(e.key==='Escape'){if(SC){scStop();return}if(SH)closeSheet()}if(e.key==='Enter'&&e.target&&e.target.id==='scnum')act('scannum')});
 document.addEventListener('input',e=>{
+ if(SH&&SH.kind==='pick'&&SH.lc&&['cn','cbq','cgw','cp','cc','cf','cq'].includes(e.target.id)){const c=SH.lc,id0=e.target.id;c[{cn:'name',cbq:'bq',cgw:'gw',cp:'p',cc:'c',cf:'f',cq:'q'}[id0]]=e.target.value;if(id0==='cq')c.qt=1;if(id0==='cbq')c.bqt=1;if(id0==='cbq'&&!c.qt&&c.u===c.bu){c.q=c.bq;const x=$('#cq');if(x)x.value=c.bq}const m=$('#cmac');if(m)m.innerHTML=lcMac()}
+ if(e.target.id==='pq'&&SH&&SH.pick){SH.q=Math.max(0,parseFloat(e.target.value)||0);$('#pmac').innerHTML=pMac();return}
  {const lf=e.target.closest&&e.target.closest('.f.miss');if(lf)lf.classList.remove('miss')}
  const id=e.target.id;
  if(id==='rpn'&&SH&&SH.kind==='report'){S.profile.repName=e.target.value.slice(0,60);const[a,b]=repRange(SH);$('#rpv').innerHTML=repHTML(repData(a,b),S.profile.repName,SH.log!==false,SH.wt!==false);return}
@@ -1657,10 +1717,12 @@ document.addEventListener('change',e=>{
  else if((id==='ibu'||id==='iu'||id==='igw')&&SH&&SH.cust){const c=SH.cust;if(id==='ibu'){c.bu=e.target.value;if(UNITS[c.bu].t==='m')c.gw=''}else if(id==='iu')c.u=e.target.value;else c.gw=e.target.value;const st=$('#shc').scrollTop;renderSheet();$('#shc').scrollTop=st}
  else if(id==='clock'&&SH)SH.lock=e.target.checked;
  else if(e.target.dataset&&e.target.dataset.c==='preg'&&SH&&SH.c){SH.c.preg=e.target.checked;updCalc()}
- else if(id==='upor'&&SH&&SH.u){SH.u.pi=+e.target.value;SH.u.q=uPortions(DB.L[SH.u.i])[SH.u.pi][1]===1?100:1;renderSheet()}
+ else if(id==='uu'&&SH&&SH.u){const nu=e.target.value,nq=convQ(uL(),nu);SH.u.u=nu;SH.u.q=nq;$('#uq').value=fq(nq);$('#umac').innerHTML=umac()}
  else if(id==='ukeep'&&SH&&SH.u)SH.u.keep=e.target.checked;
  else if(id==='tstrict'){P.strict=e.target.checked;saveProf()}
  else if(id==='ttol'){P.tol=+e.target.value;saveProf()}
+ else if((id==='cbu'||id==='cu'||id==='cgw')&&SH&&SH.lc){const c=SH.lc;if(id==='cbu'){c.bu=e.target.value;if(UNITS[c.bu].t==='m')c.gw='';if(!c.bqt)c.bq=c.bu==='g'||c.bu==='ml'?100:1;if(!c.qt){c.u=c.bu;c.q=c.bq}}else if(id==='cu'){c.u=e.target.value;c.qt=1}else c.gw=e.target.value;const st=$('#shc').scrollTop;renderSheet();$('#shc').scrollTop=st}
+ else if(id==='pu'&&SH&&SH.pick){const f=SH.pick,nu=e.target.value,k=pFactor(f,SH.q,SH.pu||'srv'),k1=pFactor(f,1,nu);let nq=isFinite(k)&&k>0&&k1>0?k/k1:1;nq=nu==='g'||nu==='ml'?Math.max(1,Math.round(nq)):Number(nq.toPrecision(3));SH.pu=nu;SH.q=nq;$('#pq').value=fq(nq);$('#pmac').innerHTML=pMac()}
  else if(id==='rpn')saveProf();
  else if(SH&&SH.kind==='report'&&['rpr','rpfmt','rpa','rpb','rplog','rpwt'].includes(id)){if(id==='rplog')SH.log=e.target.checked;else if(id==='rpwt')SH.wt=e.target.checked;else if(id==='rpr'){const n=+e.target.value;if(!n){const[a,b]=repRange(SH);SH.from=a;SH.to=b}SH.n=n}else if(id==='rpfmt')SH.fmt=e.target.value;else if(e.target.value)SH[id==='rpa'?'from':'to']=e.target.value;const st=$('#shc').scrollTop;renderSheet();$('#shc').scrollTop=st}
 
